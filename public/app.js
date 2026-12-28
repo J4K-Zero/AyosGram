@@ -295,6 +295,7 @@
 
   /* Changelog (rendered inside the settings page) */
   var CHANGELOG = [
+    ['v7.20', 'Dec 28, 2026', ['Mas mabilis na ngayon makita ang pinakabagong AyosGram, hindi na kailangang magpalit ng browser', 'Mas malinis ang itsura, walang shadow, pixel-style pa rin ang buttons at containers', 'Lahat ng dating features nandito pa rin, kasama ang Speak, Share, Download, Undo at History']],
     ['v7.19', 'Dec 28, 2026', ['Bagong pixel-style na itsura ng mga button at container', 'May Speak, Share at Undo na', 'Puwede nang i-star at i-export ang History', 'Mas maayos ang fit ng text sa lahat ng phone']],
     ['v7.18', 'Dec 28, 2026', ['Mas matalino na ang AyosGram', 'Automatic na pumipili ng gumaganang model para tuloy-tuloy ang pag-ayos', 'Mas maaasahan kahit may abala sa serbisyo']],
     ['v7.17', 'Dec 28, 2026', ['Mas mabilis at mas accurate na pag-ayos ng grammar', 'Bagong tahanan ng AyosGram sa ayosgram.islive.here', 'Mas malinis at mas maayos na itsura ng website']],

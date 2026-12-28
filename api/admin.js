@@ -23,7 +23,7 @@ function readBody(req) {
 
 const CSS = `*{box-sizing:border-box}body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#faf8f5;color:#1a1a1a;margin:0;padding:20px}
 .wrap{max-width:860px;margin:0 auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px}.card{background:#fffefb;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);padding:18px;margin-bottom:14px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px}.card{background:#fffefb;border-radius:16px;box-shadow:none;padding:18px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#faf8f5;border-radius:12px;padding:14px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:#8a857e}
 label{display:block;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:#a09a92;margin:14px 0 6px}
 input[type=text],input[type=url],input[type=number],input[type=password]{width:100%;padding:11px;border:1px solid #e8e4de;border-radius:10px;font-size:15px;background:#fff}
@@ -35,11 +35,11 @@ button,.btn{background:#3f3f46;color:#fff;border:none;border-radius:11px;padding
 pre{background:#faf8f5;border-radius:11px;padding:12px;font-size:12px;overflow:auto;max-height:260px;white-space:pre-wrap}
 .hint{font-size:13px;color:#8a857e;line-height:1.55}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .testout{font-family:Georgia,serif;font-size:16px;background:#faf8f5;border-radius:11px;padding:12px;margin-top:10px;line-height:1.6;display:none}
-.login-wrap{display:flex;align-items:center;justify-content:center;min-height:90dvh}.login-card{background:#fffefb;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.07);padding:28px;width:100%;max-width:360px}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:90dvh}.login-card{background:#fffefb;border-radius:16px;box-shadow:none;padding:28px;width:100%;max-width:360px}
 .login-card h1{font-size:20px}.login-card .sub{color:#8a857e;font-size:13px;margin:4px 0 8px}.login-card button{width:100%;margin-top:20px}
 .burger{background:#fffefb;border:1px solid #e8e4de;border-radius:11px;width:46px;height:46px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0}
 .burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:#1a1a1a}
-.drawer{position:fixed;top:0;left:0;height:100dvh;width:min(300px,85vw);background:#fffefb;box-shadow:2px 0 24px rgba(0,0,0,.14);transform:translateX(-105%);transition:transform .28s cubic-bezier(.22,1,.36,1);z-index:50;padding:20px 16px;overflow:auto}
+.drawer{position:fixed;top:0;left:0;height:100dvh;width:min(300px,85vw);background:#fffefb;box-shadow:none;transform:translateX(-105%);transition:transform .28s cubic-bezier(.22,1,.36,1);z-index:50;padding:20px 16px;overflow:auto}
 .drawer.open{transform:translateX(0)}
 .drawer h2{font-size:16px;margin:0 0 4px}.drawer .sub{font-size:12px;color:#8a857e;margin-bottom:14px}
 .drawer a{display:block;padding:12px 12px;border-radius:10px;color:#1a1a1a;text-decoration:none;font-size:15px;font-weight:500}
@@ -48,12 +48,12 @@ pre{background:#faf8f5;border-radius:11px;padding:12px;font-size:12px;overflow:a
 .scrim.open{opacity:1;pointer-events:auto}
 .apirow{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #f0ede8;font-size:14px}
 .apirow:last-child{border-bottom:none}.apirow b{font-variant-numeric:tabular-nums}
-.brand{display:flex;align-items:center;gap:12px}.logo-tile{width:52px;height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(24,119,242,.18);flex:none;overflow:hidden}.logo-tile img{width:44px;height:44px;object-fit:contain}
+.brand{display:flex;align-items:center;gap:12px}.logo-tile{width:52px;height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:none;flex:none;overflow:hidden}.logo-tile img{width:44px;height:44px;object-fit:contain}
 .logo-tile.sm{width:40px;height:40px;border-radius:11px}.logo-tile.sm img{width:34px;height:34px}
 .grad{background:linear-gradient(90deg,#1877F2,#00A3FF,#7B5CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
 .login-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:6px}.login-brand .logo-tile{width:72px;height:72px;border-radius:19px;margin-bottom:14px}.login-brand .logo-tile img{width:60px;height:60px}
 input{color:inherit}input:focus{outline:2px solid #71717a;outline-offset:1px;border-color:transparent}
-@media (prefers-color-scheme:dark){body{background:#313338;color:#f2f3f5}.card,.login-card,.drawer,.burger{background:#383A40;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){body{background:#313338;color:#f2f3f5}.card,.login-card,.drawer,.burger{background:#383A40;box-shadow:none;}
 .stat,pre,.testout{background:#2b2d31}.stat span,.hint,.login-card .sub,.drawer .sub,.drawer a small{color:#b5bac1}label{color:#b5bac1}
 input[type=text],input[type=url],input[type=number],input[type=password]{background:#1e1f22;border-color:#1e1f22;color:#f2f3f5}
 .btn.secondary,button.secondary{background:#2b2d31;color:#f2f3f5}.burger{border-color:#2b2d31}.burger span{background:#f2f3f5}
@@ -95,10 +95,10 @@ header{padding:10px 16px;margin-bottom:12px}header h1{font-size:18px}
 header .btn,header button{padding:8px 13px;font-size:13px;border-radius:9px}
 .drawer a{margin-bottom:8px;border:1px solid rgba(127,127,127,.18);background:rgba(127,127,127,.06);border-radius:12px}
 .drawer a.active{background:rgba(127,127,127,.22)}
-#dashboard .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:4px 4px 0 rgba(127,127,127,.35)}
+#dashboard .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:none;}
 #dashboard .stat::after{display:none}
 #dashboard .stat b{font-family:ui-monospace,Menlo,monospace}
-#visitors .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:4px 4px 0 rgba(127,127,127,.35)}
+#visitors .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:none;}
 .emptybox{border:2px dashed rgba(127,127,127,.4);border-radius:14px;padding:18px;text-align:center}
 .apicount{display:flex;align-items:center;gap:10px;border:1px solid rgba(127,127,127,.18);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:rgba(127,127,127,.06)}
 .apicount b{font-size:20px;font-family:ui-monospace,Menlo,monospace}
@@ -107,15 +107,15 @@ details.editbox{margin-top:12px;border-top:1px solid rgba(127,127,127,.18);paddi
 details.editbox summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
 .testresults{margin-top:12px;display:none}.testresults .apirow{align-items:flex-start}
 .testresults small{display:block;opacity:.7;margin-top:2px;word-break:break-word}
-/* v7.19 pixel-style containers/buttons, neutral gray only */
-.card,.login-card,.keybox,.btnbox,.apicount,.emptybox{border:2px solid rgba(127,127,127,.45);border-radius:4px;box-shadow:5px 5px 0 rgba(127,127,127,.35)}
-button,.btn,.burger{border:2px solid rgba(127,127,127,.55);border-radius:4px;box-shadow:3px 3px 0 rgba(127,127,127,.45);font-family:ui-monospace,Menlo,monospace;letter-spacing:.2px}
-button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(127,127,127,.45)}
-.drawer a{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:3px 3px 0 rgba(127,127,127,.3)}
-.stat{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:4px 4px 0 rgba(127,127,127,.35)}
+/* v7.20 pixel-style containers/buttons, neutral gray only */
+.card,.login-card,.keybox,.btnbox,.apicount,.emptybox{border:2px solid rgba(127,127,127,.45);border-radius:4px;box-shadow:none;}
+button,.btn,.burger{border:2px solid rgba(127,127,127,.55);border-radius:4px;box-shadow:none;font-family:ui-monospace,Menlo,monospace;letter-spacing:.2px}
+button:active,.btn:active{transform:translate(2px,2px);box-shadow:none;}
+.drawer a{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:none;}
+.stat{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:none;}
 .stat b,.apicount b{font-family:ui-monospace,Menlo,monospace}
-.pill,.chip{border:2px solid rgba(127,127,127,.4);border-radius:3px;box-shadow:2px 2px 0 rgba(127,127,127,.3);font-family:ui-monospace,Menlo,monospace}
-input[type=text],input[type=url],input[type=number],input[type=password]{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:inset 2px 2px 0 rgba(127,127,127,.15)}
+.pill,.chip{border:2px solid rgba(127,127,127,.4);border-radius:3px;box-shadow:none;font-family:ui-monospace,Menlo,monospace}
+input[type=text],input[type=url],input[type=number],input[type=password]{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:none;}
 .flash,.secret,pre,.testout{border:2px solid rgba(127,127,127,.4);border-radius:4px}
 .logo-tile{border-radius:4px}
 *{overflow-wrap:break-word}
@@ -166,7 +166,7 @@ async function dashboardPage() {
 <meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" href="/logo.png"><title>Admin — ${esc(s.siteTitle)}</title><style>${CSS}</style></head><body><div class="wrap">
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Admin tools">
-<h2><span class="grad">AyosGram</span> Admin</h2><div class="sub">All tools · v7.19</div>
+<h2><span class="grad">AyosGram</span> Admin</h2><div class="sub">All tools · v7.20</div>
 <a href="#dashboard">Dashboard<small>Fixes, errors, last engine</small></a>
 <a href="#visitors">Visitor tracking<small>Visits and unique visitors</small></a>
 <a href="#apiusage">API usage<small>Which API handled each fix</small></a>
