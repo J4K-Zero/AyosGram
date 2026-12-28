@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const auth = require('../lib/auth');
 const store = require('../lib/store');
 const visitors = require('../lib/visitors');
-const { fixGrammar, PROVIDER_INFO } = require('../lib/grammar');
+const { fixGrammar, PROVIDER_INFO, testCustomApi } = require('../lib/grammar');
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -121,7 +121,41 @@ button.danger{background:#B3261E}
 .user-meta{font-size:13px;opacity:.75;margin-top:4px;word-break:break-word}
 .user-ua{font-size:11px;opacity:.45;margin-top:6px;word-break:break-all;font-family:ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){button,.btn{background:#F2F3F5;color:#171A1C}.btn.secondary,button.secondary{background:#43454D;color:#F2F3F5}button.danger{background:#B3261E;color:#fff}}
+.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
+.drawer a{display:flex;align-items:center;gap:11px}
+.drawer a .ic{opacity:.75}
+.drawer a.active .ic{opacity:1}
+.drawer-brand{display:flex;align-items:center;gap:11px;padding:2px 4px 16px}
+.drawer-brand h2{margin:0;font-size:17px}
+.drawer-brand .sub{margin:0}
+.card h2{display:flex;align-items:center;gap:9px}
+.card h2 .ic{color:#0A84FF}
+.testresult{margin-top:12px;border:1px solid rgba(127,127,127,.2);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.testresult.ok{border-color:rgba(52,199,89,.5);background:rgba(52,199,89,.08)}
+.testresult.err{border-color:rgba(255,69,58,.5);background:rgba(255,69,58,.07)}
+.tr-row{display:flex;gap:14px;padding:5px 0;border-bottom:1px solid rgba(127,127,127,.12)}
+.tr-row:last-child{border-bottom:none}
+.tr-row span{flex:none;width:92px;opacity:.6;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+.tr-row b{font-weight:500;word-break:break-word;min-width:0}
+button:disabled{opacity:.55;cursor:wait}
 `;
+
+
+const ICONS = {
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 6v12"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9.5-9.5"/><path d="M16 6l3 3"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+  shield: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+  flask: '<path d="M10 2v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 8V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+  trash: '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+};
+function icon(name, cls) {
+  return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+}
 
 function loginPage(k) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -166,22 +200,22 @@ async function dashboardPage() {
 <meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" href="/logo.png"><title>Admin — ${esc(s.siteTitle)}</title><style>${CSS}</style></head><body><div class="wrap">
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Admin tools">
-<h2><span class="grad">AyosGram</span> Admin</h2><div class="sub">All tools</div>
-<a href="#dashboard">Dashboard<small>Fixes, errors, last engine</small></a>
-<a href="#users">Users<small>Device, IP, location</small></a>
-<a href="#apiusage">API usage<small>Which API handled each fix</small></a>
-<a href="#apikeys">API keys<small>Add multiple keys, auto-rotation</small></a>
-<a href="#settings">Site settings<small>Title, limits, maintenance mode</small></a>
-<a href="#security">Security<small>Password and secret admin URL</small></a>
-<a href="#logs">Activity log<small>Recent events</small></a>
-<a href="/" target="_blank" rel="noopener">View site<small>Open AyosGram</small></a>
+<div class="drawer-brand"><span class="logo-tile sm"><img src="/logo.png" alt=""></span><div><h2><span class="grad">AyosGram</span></h2><div class="sub">Admin panel</div></div></div>
+<a href="#dashboard">${icon('dashboard')}Dashboard</a>
+<a href="#users">${icon('users')}Users</a>
+<a href="#apiusage">${icon('chart')}API usage</a>
+<a href="#apikeys">${icon('key')}API keys</a>
+<a href="#settings">${icon('settings')}Site settings</a>
+<a href="#security">${icon('shield')}Security</a>
+<a href="#logs">${icon('list')}Activity log</a>
+<a href="/" target="_blank" rel="noopener">${icon('external')}View site</a>
 </nav>
 <header><div style="display:flex;align-items:center;gap:12px"><button type="button" class="burger" id="burgerBtn" aria-label="Open admin menu"><span></span><span></span><span></span></button><h1><span class="grad">${esc(s.siteTitle)}</span> Admin</h1></div>
 <div><a class="btn secondary" href="/" target="_blank" rel="noopener">View site</a>
 <button class="secondary" id="logoutBtn" type="button">Sign out</button></div></header>
 <div class="flash" id="flash"></div>
 
-<div class="card section" id="dashboard"><h2>Dashboard</h2>
+<div class="card section" id="dashboard"><h2>${icon('dashboard')} Dashboard</h2>
 <div class="grid">
 <div class="stat"><b>${st.total.toLocaleString()}</b><span>Total fixes</span></div>
 <div class="stat"><b>${st.today.toLocaleString()}</b><span>Fixes today</span></div>
@@ -198,7 +232,7 @@ async function dashboardPage() {
 
 
 
-<div class="card section" id="users"><h2>Users</h2>
+<div class="card section" id="users"><h2>${icon('users')} Users</h2>
 <input id="userSearch" type="text" placeholder="Search device, IP, location…" autocomplete="off">
 <div id="userList" style="margin-top:12px">
 ${userList.length ? userList.map((u) => `
@@ -212,12 +246,12 @@ ${userList.length ? userList.map((u) => `
 <p class="hint" style="margin-top:12px">A visit is counted each time the site loads. Unique visitors are counted by a hashed IP per day — no personal data is stored. Counts persist permanently once Upstash Redis is connected.</p>
 </div>
 
-<div class="card section" id="apiusage"><h2>API usage</h2>
+<div class="card section" id="apiusage"><h2>${icon('chart')} API usage</h2>
 ${Object.keys(st.providers||{}).length ? (() => { const rows = Object.entries(st.providers).sort((a,b)=>b[1]-a[1]); const max = rows[0][1] || 1; return rows.map(([name,count]) => `<div class="apirow"><span>${esc(name)}</span><b>${count.toLocaleString()} fix(es)</b></div><div class="apibar"><i style="width:${Math.max(4, Math.round(count/max*100))}%"></i></div>`).join(''); })() : '<p class="hint">No fixes recorded yet with provider tracking. Counts start from v7.1.</p>'}
 <p class="hint" style="margin-top:12px">Last API used: <b>${esc(st.lastProvider || '—')}</b></p>
 </div>
 
-<div class="card section" id="apikeys"><h2>API keys</h2>
+<div class="card section" id="apikeys"><h2>${icon('key')} API keys</h2>
 <p class="hint">URL + key + model. OpenAI-compatible. Keys stay server-side, masked.</p>
 <div class="apicount"><b>${customApis.length}</b><span>${customApis.length ? 'API(s) added mo — active lahat, nasa listahan sa baba' : 'Wala ka pang API na nilalagay'}</span></div>
 <div class="keybox">
@@ -226,17 +260,19 @@ ${Object.keys(st.providers||{}).length ? (() => { const rows = Object.entries(st
 <label for="apiUrl">API URL</label><input id="apiUrl" type="url" placeholder="https://api.example.com/v1/chat/completions" autocomplete="off">
 <label for="apiKey">API key</label><input id="apiKey" type="password" placeholder="Paste API key" autocomplete="off">
 <label for="apiModel">Model</label><input id="apiModel" type="text" placeholder="e.g. gemini-3.5-flash-lite" autocomplete="off">
-<div class="btnbox"><button type="button" id="addCustomApi">Add API</button></div>
+<div class="btnbox"><button type="button" class="secondary" id="testFormApi">Test</button><button type="button" id="addCustomApi">Add API</button></div>
+<div class="testresult" id="formTestResult" hidden></div>
 </div>
 ${customApis.length ? customApis.map((a, i) => `
 <div class="keybox">
 <h3>${esc(a.name)} <span class="pill">Active</span></h3>
 <p class="free">${esc(a.url)}<br>Model: ${esc(a.model)} · Key: ••••${esc(a.key.slice(-4))}</p>
-<div class="btnbox"><button type="button" class="danger delCustomApi" data-index="${i}">Remove this API</button></div>
+<div class="btnbox"><button type="button" class="secondary testCustomApi" data-index="${i}">Test</button><button type="button" class="danger delCustomApi" data-index="${i}">Remove</button></div>
+<div class="testresult" id="testResult${i}" hidden></div>
 </div>`).join('') : '<div class="emptybox"><b>Wala ka pang nilalagay na API</b><p class="hint">0 APIs added. Mag-add ka sa form sa taas, lalabas dito ang listahan ng mga API mo.</p></div>'}
 </div>
 
-<form class="card section" id="settings"><h2>Site settings</h2>
+<form class="card section" id="settings"><h2>${icon('settings')} Site settings</h2>
 <label for="t">Site title</label><input id="t" type="text" value="${esc(s.siteTitle)}" maxlength="60">
 <label for="m">Max characters per fix</label><input id="m" type="number" value="${s.maxChars}" min="100" max="20000">
 <label for="r">Rate limit (fixes per minute, per visitor)</label><input id="r" type="number" value="${s.ratePerMinute}" min="1" max="300">
@@ -245,7 +281,7 @@ ${customApis.length ? customApis.map((a, i) => `
 <div class="secret" id="envBlock" style="display:none"></div>
 </form>
 
-<div class="card section" id="security"><h2>Security</h2>
+<div class="card section" id="security"><h2>${icon('shield')} Security</h2>
 <p class="hint">Hidden panel. Session 8h. 5 failed logins = 15m lock.</p>
 <form id="pwForm">
 <label for="cp">Current password</label><input id="cp" type="password" required autocomplete="current-password">
@@ -258,7 +294,7 @@ ${customApis.length ? customApis.map((a, i) => `
 <div class="secret" id="secretBlock" style="display:none"></div>
 </div>
 
-<div class="card section" id="logs"><h2>Recent activity log</h2>
+<div class="card section" id="logs"><h2>${icon('list')} Recent activity log</h2>
 <p class="hint">Counts and engines only. No submitted text.</p>
 <pre>${esc(logs.length ? logs.slice(-30).join('\n') : 'No activity yet.')}</pre>
 <div class="btnbox"><button type="button" class="danger" id="clearLogsBtn">Clear logs</button></div>
@@ -322,6 +358,43 @@ document.getElementById('addCustomApi').addEventListener('click', async () => {
     model: document.getElementById('apiModel').value });
   if (d.ok) { flash('API added and active now. Reloading…', true); setTimeout(() => location.reload(), 700); }
   else flash(d.error || 'Could not add API.', false);
+});
+
+function showTest(el, d) {
+  el.hidden = false;
+  el.className = 'testresult ' + (d.ok ? 'ok' : 'err');
+  const rows = [
+    ['Result', d.ok ? 'Working' : d.category],
+    ['HTTP', d.status ? String(d.status) : '—'],
+    ['Time', d.ms + ' ms'],
+    ['URL used', d.urlUsed || '—'],
+    ['Model', d.model || '—'],
+    ['Exact error', d.ok ? (d.reply ? 'Reply: ' + d.reply : d.message) : d.message],
+  ];
+  if (d.detail) rows.push(['Detail', d.detail]);
+  el.innerHTML = rows.map((r) => '<div class="tr-row"><span>' + r[0] + '</span><b></b></div>').join('');
+  el.querySelectorAll('.tr-row b').forEach((b, i) => { b.textContent = rows[i][1]; });
+}
+async function runTest(btn, box, payload) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'Testing…';
+  box.hidden = false; box.className = 'testresult'; box.textContent = 'Testing API…';
+  const d = await post(payload);
+  btn.disabled = false; btn.textContent = old;
+  if (d && d.result) showTest(box, d.result);
+  else { box.className = 'testresult err'; box.textContent = (d && d.error) || 'Test failed.'; }
+}
+document.querySelectorAll('.testCustomApi').forEach((btn) => btn.addEventListener('click', () => {
+  runTest(btn, document.getElementById('testResult' + btn.dataset.index),
+    { action: 'test_custom_api', index: btn.dataset.index });
+}));
+const testFormBtn = document.getElementById('testFormApi');
+if (testFormBtn) testFormBtn.addEventListener('click', () => {
+  runTest(testFormBtn, document.getElementById('formTestResult'), {
+    action: 'test_api_values',
+    url: document.getElementById('apiUrl').value,
+    key: document.getElementById('apiKey').value,
+    model: document.getElementById('apiModel').value,
+  });
 });
 document.querySelectorAll('.delCustomApi').forEach((btn) => btn.addEventListener('click', async () => {
   if (!confirm('Remove this API?')) return;
@@ -426,6 +499,19 @@ module.exports = async (req, res) => {
     const r = await auth.removeCustomApi(body.index);
     if (r.ok) await auth.logEvent('admin_custom_api_removed', {});
     return res.status(r.ok ? 200 : 422).json(r);
+  }
+
+  if (action === 'test_custom_api') {
+    const apis = await auth.getCustomApis();
+    const api = apis[parseInt(body.index, 10)];
+    if (!api) return res.status(404).json({ ok: false, error: 'API not found. Refresh the panel.' });
+    const result = await testCustomApi(api);
+    await auth.logEvent('admin_api_test', { name: api.name, ok: result.ok, category: result.category });
+    return res.status(200).json({ ok: true, result });
+  }
+  if (action === 'test_api_values') {
+    const result = await testCustomApi({ url: body.url, key: body.key, model: body.model });
+    return res.status(200).json({ ok: true, result });
   }
   if (action === 'test_engine') {
     const s = await auth.settings();
