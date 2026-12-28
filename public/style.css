@@ -310,3 +310,12 @@ body{width:100%;max-width:100vw;overflow-x:hidden}
 .confirm-actions{display:flex;gap:10px}
 .confirm-actions .btn-secondary,.confirm-actions .btn-primary{flex:1;height:46px}
 .confirm-yes:disabled{opacity:.45}
+
+.confirm-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+.confirm-actions .btn-secondary,.confirm-actions .btn-primary{width:100%;min-width:0;height:46px;padding:0 12px!important;margin:0!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+*{ -webkit-tap-highlight-color:transparent }
+button,a,.chip,.card,textarea,.output-box{transition:background-color .15s ease,border-color .15s ease,opacity .15s ease!important}
+textarea{will-change:auto}
+.modal-body,.scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.settings-card a.btn-copy{text-decoration:none;display:inline-flex;margin-right:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -51,7 +51,7 @@
     inputText.style.height = 'auto';
     inputText.style.height = Math.min(inputText.scrollHeight, 220) + 'px';
   }
-  inputText.addEventListener('input', function () { autoGrow(); updateButtonState(); });
+  var rafId=0; inputText.addEventListener('input', function () { if(rafId) return; rafId=requestAnimationFrame(function(){rafId=0; autoGrow(); updateButtonState();}); });
   document.querySelectorAll('.chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
       inputText.value = chip.getAttribute('data-sample') || '';
@@ -258,34 +258,14 @@
 
   /* Changelog (rendered inside the settings page) */
   var CHANGELOG = [
-    ['v7.9', 'Dec 28, 2026', ['Admin: one section at a time from the menu, add your own API URL + key + model, header overlap fixed']],
-    ['v7.8', 'Dec 28, 2026', ['Admin: add multiple API keys per provider with automatic rotation, cleaner containers, useless settings removed']],
-    ['v7.7', 'Dec 28, 2026', ['Admin dashboard redesigned: sidebar layout, KPI stat cards, API usage bars and status pills']],
-    ['v7.6', 'Dec 28, 2026', ['Admin panel refreshed with the AyosGram logo, gradient title and dark mode that follows your system']],
-    ['v7.5', 'Dec 28, 2026', ['Bigger free API pool: Gemini Flash-Lite, Groq, OpenRouter, SambaNova and more, staggered race saves free credits', 'Faster and more accurate fixes']],
-    ['v7.4', 'Dec 22, 2026', ['API models updated to current versions so every provider answers — Groq GPT-OSS 120B, Gemini 3.8 Flash, DeepSeek Flash, Cerebras GPT-OSS 120B, OpenRouter Gemma 4 31B free', 'Same multi-API race: fastest valid answer wins']],
-    ['v7.3', 'Dec 18, 2026', ['Multi-API upgrade: DeepSeek, Groq, Cerebras, Gemini, OpenRouter and Pollinations race together, fastest valid answer wins', 'More accurate and much faster fixes']],
-    ['v7.2', 'Dec 15, 2026', ['More reliable AI connection — supports a free API key on the server so fixes do not hit the anonymous limit']],
-    ['v7.1', 'Dec 15, 2026', ['Grammar rules locked in exactly as specified — meaning, tone and Taglish preserved', 'Admin panel: menu button with all tools, visitor tracking and API usage']],
-    ['v7.0', 'Dec 15, 2026', ['New loading screen with the AyosGram logo', 'Cleaner profile — developer card removed', 'History clear-all now asks Are you sure? with a 2-second safety wait', 'Smoother animations and perfect fit on every device', 'Stronger security and more reliable maintenance mode', 'IP and location information fixed']],
-    ['v6.6', 'Dec 13, 2026', ['Information fixed: IP address, location and network now load properly']],
-    ['v6.5', 'Dec 12, 2026', ['Language label fixed: Taglish now shows as Taglish, not just Tagalog', 'More accurate language detection for mixed messages']],
-    ['v6.4', 'Dec 12, 2026', ['Compact perfect-fit UI, tuned for iPhone', 'Information in profile: device, IP address and location', 'Faster, more reliable API with a backup checker']],
-    ['v6.3', 'Dec 12, 2026', ['Fixed "saveHistory is not defined" error after a fix', 'Paste button and History restore fixed']],
-    ['v6.2', 'Dec 12, 2026', ['Changelog moved out of the profile — use the Changelog button on the main screen']],
-    ['v6.1', 'Dec 12, 2026', ['Changelog and History buttons on the main screen', 'Corrections list fixed — every change now shows with its label', 'Paste button and word counter added', 'Clear and Fix Grammar buttons are now clean text']],
-    ['v6.0', 'Dec 12, 2026', ['Now powered by AI API with a custom grammar-fixer prompt', 'Preserves Taglish, tone, emojis and formatting — fixes only what is wrong', 'Old local engine and data files removed; lighter and simpler', 'Still free, no sign-up, no API key']],
-    ['v5.0', 'Dec 12, 2026', ['Maximum Engine at 100MB+ scale: big-data shards loaded per language, cached like big-company systems', 'Dictionaries for 21 languages (about 2.2 million words) plus a 250,000-pair English context model for smarter spelling choices', 'Full verb conjugations for Spanish, French, Portuguese, Italian and German — agreement fixed in every tense', 'About 90,000 German nouns with genders and plurals, 539,000 Tagalog affixed forms, and a world cities and names database for capitalization', 'English part-of-speech lexicon, inflected forms, phrasal verbs, idioms and collocations']],
-    ['v4.0', 'Dec 11, 2026', ['Maximum Engine at MB scale: dictionaries for 21 languages, about 744,000 words', 'New grammar tables: 167 irregular verbs, 311 preposition collocations, Spanish/French/Portuguese/Italian conjugations, German noun genders', 'Full correction packs for Italian, Dutch, Turkish, Polish, Swedish, Danish, Finnish, Czech, Hungarian, Romanian, Greek, Ukrainian, Russian and Vietnamese', '516-case regression suite, all passing']],
-    ['v3.0', 'Dec 11, 2026', ['Maximum Engine: big frequency dictionaries for 7 languages', 'Grammarly-style rules: collocations, question tags, conditionals, gerunds, commas', 'AI double-check pass for longer texts', '444-case regression suite, all passing']],
-    ['v2.4', 'Dec 11, 2026', ['Logo stays light in dark mode', 'Upgraded engine: verb forms, homophones, plurals, proper nouns', 'Better Tagalog, Spanish, French, German, Indonesian and Portuguese', '129-case regression suite']],
-    ['v2.3', 'Dec 11, 2026', ['Cleaner look: extra labels and notes removed', 'New simple line icons — no more emoji icons', 'Detected language now shows as a small pill', 'Includes the v2.2 mobile tap and Chrome color fixes']],
-    ['v2.2', 'Dec 11, 2026', ['Mobile fix: logo/settings button now reliably tappable on phones', 'Fixed Chrome auto-dark washing out colors — true Discord-gray + gradient title on mobile', 'Bigger tap targets and safer touch handling']],
-    ['v2.1', 'Dec 11, 2026', ['Bug-fix release: emails and links are no longer mangled', 'Bigger dictionaries — "lazy", "park", "palagi", "handa" and hundreds more words fixed', 'Tagalog multi-clause punctuation and Spanish gender agreement fixes', 'Portuguese detection improved', 'Corrections list spacing and labels polished; stale results clear when you type', 'Faster fixes with a smarter AI fast-path']],
-    ['v2.0', 'Dec 11, 2026', ['AyosGram is born — new name, new logo (the a-check)', 'All-languages engine: detection + spell/typo + rules + LanguageTool + AI correction', 'All languages supported — English, Taglish, Spanish, French, German, and 30+ more', 'Every fix now labeled: Spelling, Grammar, Punctuation, Capitalization, or Clarity', 'Clarity pass removes wordy phrases like "in order to" and "due to the fact that"']],
-    ['v1.9', 'Dec 11, 2026', ['Discord-style gray dark mode (as Grammar Fixer)', 'Full-screen settings page with featured Developer']],
-    ['v1.4', 'Dec 11, 2026', ['Stronger Taglish engine — "sya" correctly becomes "siya"']],
-    ['v1.0', 'Dec 11, 2026', ['Launched as Grammar Fixer']]
+    ['v7.24', 'December 28, 2026', ['Mas maayos at pormal na ang Changelog, mahahalagang pagbabago lang sa platform ang ipinapakita', 'Pantay na ang Yes at No buttons sa History confirmation', 'Makikita na sa Settings ang GitHub Open Source ng AyosGram', 'Mas mabilis, mas smooth, at mas magaan gamitin ang buong website']],
+    ['v7.23', 'December 28, 2026', ['Binalik ang pamilyar at normal na AyosGram experience', 'Mas mabilis makita ang pinakabagong version pagkatapos mag-refresh']],
+    ['v7.16', 'December 28, 2026', ['Mas accurate at mas mabilis ang grammar correction', 'Mas maayos ang Taglish at iba pang wika, hindi ito isinasalin sa English']],
+    ['v7.0', 'December 15, 2026', ['Bagong loading screen gamit ang AyosGram logo', 'Mas malinis na profile at mas smooth na animations', 'History Clear All ay may Are you sure confirmation muna']],
+    ['v6.1', 'December 12, 2026', ['Changelog at History buttons sa main screen', 'Paste button at word counter', 'Mas malinaw na corrections list']],
+    ['v6.0', 'December 12, 2026', ['Pinapanatili ang Taglish, tono, emojis, at formatting ng message', 'Libre, walang sign-up, at walang API key na kailangan ng user']],
+    ['v2.0', 'December 11, 2026', ['Ipinakilala ang AyosGram at ang bagong logo', 'Suportado ang maraming wika, kasama ang English, Taglish, at Spanish']],
+    ['v1.0', 'December 11, 2026', ['Unang paglabas ng AyosGram bilang Grammar Fixer']]
   ];
   document.getElementById('changelogModalList').innerHTML = CHANGELOG.map(function (c) {
     return '<div class="cl-item"><span class="cl-ver">' + c[0] + '</span><span class="cl-date">' + c[1] + '</span><ul>' +
