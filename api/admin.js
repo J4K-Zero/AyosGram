@@ -138,6 +138,15 @@ button.danger{background:#B3261E}
 .tr-row span{flex:none;width:92px;opacity:.6;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
 .tr-row b{font-weight:500;word-break:break-word;min-width:0}
 button:disabled{opacity:.55;cursor:wait}
+body{padding-top:0}
+header{position:sticky;top:0;z-index:45;margin:0 -20px 14px;padding:12px 20px}
+.fixitem{border:1px solid rgba(127,127,127,.16);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.fix-in{font-size:13.5px;opacity:.65;white-space:pre-wrap;word-break:break-word}
+.fix-out{font-size:14.5px;white-space:pre-wrap;word-break:break-word;margin-top:3px}
+.fix-meta{font-size:12px;opacity:.6;margin-top:6px}
+details.userfixes{margin-top:10px}
+details.userfixes summary{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;padding:6px 0}
+details.userfixes .fixitem{margin-top:8px}
 `;
 
 
@@ -194,6 +203,9 @@ async function dashboardPage() {
   const persistent = store.upstashConfigured();
   const customApis = await auth.getCustomApis();
   const userList = await visitors.recentVisitors();
+  const fixList = await visitors.recentFixes();
+  const fixesByUser = {};
+  for (const fx of fixList) { (fixesByUser[fx.id] = fixesByUser[fx.id] || []).push(fx); }
   const ago = (t) => { const s = Math.max(0, Math.floor((Date.now()-t)/1000)); if (s<60) return s+'s ago'; if (s<3600) return Math.floor(s/60)+'m ago'; if (s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; };
   const chk = (v) => (v ? 'checked' : '');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -203,6 +215,7 @@ async function dashboardPage() {
 <div class="drawer-brand"><span class="logo-tile sm"><img src="/logo.png" alt=""></span><div><h2><span class="grad">AyosGram</span></h2><div class="sub">Admin panel</div></div></div>
 <a href="#dashboard">${icon('dashboard')}Dashboard</a>
 <a href="#users">${icon('users')}Users</a>
+<a href="#fixes">${icon('list')}User fixes</a>
 <a href="#apiusage">${icon('chart')}API usage</a>
 <a href="#apikeys">${icon('key')}API keys</a>
 <a href="#settings">${icon('settings')}Site settings</a>
@@ -240,10 +253,24 @@ ${userList.length ? userList.map((u) => `
 <div class="user-main"><b>${esc(u.device)}</b><span class="pill">${esc(u.browser)}</span><span class="user-when">${ago(u.lastSeen)}</span></div>
 <div class="user-meta">${esc(u.os)} · ${esc(u.ip)}${u.location ? ' · ' + esc(u.location) : ''} · ${u.visits} visit(s)</div>
 <div class="user-ua">${esc(u.ua)}</div>
+${(fixesByUser[u.id] || []).length ? `<details class="userfixes"><summary>Grammar history (${fixesByUser[u.id].length})</summary>${fixesByUser[u.id].slice(0, 20).map((fx) => `<div class="fixitem"><div class="fix-in">${esc(fx.input)}</div><div class="fix-out">${esc(fx.corrected)}</div><div class="fix-meta">${ago(fx.at)}</div></div>`).join('')}</details>` : ''}
 </div>`).join('') : '<div class="emptybox"><b>No users yet</b><p class="hint">New visits appear here.</p></div>'}
 </div>
 </div>
 <p class="hint" style="margin-top:12px">A visit is counted each time the site loads. Unique visitors are counted by a hashed IP per day — no personal data is stored. Counts persist permanently once Upstash Redis is connected.</p>
+</div>
+
+
+<div class="card section" id="fixes"><h2>${icon('list')} User fixes</h2>
+<input id="fixSearch" type="text" placeholder="Search text, device, IP, location…" autocomplete="off">
+<div id="fixList" style="margin-top:12px">
+${fixList.length ? fixList.slice(0, 100).map((fx) => `
+<div class="fixitem" data-search="${esc((fx.input+' '+fx.corrected+' '+fx.device+' '+fx.ip+' '+fx.location).toLowerCase())}">
+<div class="fix-in">${esc(fx.input)}</div>
+<div class="fix-out">${esc(fx.corrected)}</div>
+<div class="fix-meta">${esc(fx.device)} · ${esc(fx.browser)} · ${esc(fx.ip)}${fx.location ? ' · ' + esc(fx.location) : ''} · ${ago(fx.at)}</div>
+</div>`).join('') : '<div class="emptybox"><b>No fixes yet</b><p class="hint">Grammar fixes from users appear here.</p></div>'}
+</div>
 </div>
 
 <div class="card section" id="apiusage"><h2>${icon('chart')} API usage</h2>
@@ -329,6 +356,13 @@ drawer.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click
   setDrawer(false);
 }));
 showSection((location.hash || '#dashboard').slice(1));
+const fixSearch = document.getElementById('fixSearch');
+if (fixSearch) fixSearch.addEventListener('input', () => {
+  const q = fixSearch.value.trim().toLowerCase();
+  document.querySelectorAll('#fixList .fixitem').forEach((el) => {
+    el.style.display = !q || el.dataset.search.includes(q) ? '' : 'none';
+  });
+});
 const userSearch = document.getElementById('userSearch');
 if (userSearch) userSearch.addEventListener('input', () => {
   const q = userSearch.value.toLowerCase();
