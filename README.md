@@ -4,6 +4,8 @@
 
 # AyosGram
 
+<img src="assets/caption.svg" alt="Ayos ang grammar mo in one tap. Free for Taglish and every language. No sign-up, no API key." width="720">
+
 **Free grammar, spelling, and punctuation checker for all languages.**
 
 [![Live](https://img.shields.io/badge/live-ayosgram.islive.here-1877F2?style=for-the-badge)](https://ayosgram.islive.here/)
