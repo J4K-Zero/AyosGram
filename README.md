@@ -17,6 +17,19 @@
 
 ---
 
+## Table of Contents
+
+- [About](#about)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Project Structure](#project-structure)
+- [Roadmap](#roadmap)
+- [FAQ](#faq)
+- [Contributing](#contributing)
+- [License](#license)
+- [Author](#author)
+
 ## About
 
 AyosGram corrects grammar, spelling, punctuation, and capitalization while preserving the writer's meaning, tone, and personality. It is built for Taglish, the natural mix of Tagalog and English used in everyday Filipino conversation, and it supports every language and script. Messages are never translated; they are corrected in their own language.
@@ -80,6 +93,29 @@ AyosGram/
 ├── vercel.json   # Routing and security headers
 └── package.json
 ```
+
+## Roadmap
+
+- [x] All languages and scripts
+- [x] Multiple APIs with automatic switching
+- [x] Hidden admin panel with API health status
+- [x] Speak, Share, Download, Undo, History favorites
+- [ ] Browser extension
+- [ ] Public API for developers
+
+## FAQ
+
+**Is AyosGram free?**
+Yes. Visitors need no account and no API key.
+
+**Does it translate my message?**
+No. It corrects your message in its own language and preserves Taglish, tone, and emojis.
+
+**Which AI providers work?**
+Any OpenAI-compatible provider. Add several in the admin panel and AyosGram switches automatically if one fails.
+
+**Where are API keys stored?**
+Server-side only, masked in the admin panel, never exposed to visitors.
 
 ## Contributing
 
