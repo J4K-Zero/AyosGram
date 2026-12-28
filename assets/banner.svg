@@ -1,54 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="AyosGram - Write it right. Free grammar, spelling and punctuation checker for Taglish and every language.">
-  <title>AyosGram - Write it right</title>
-  <desc>Free grammar, spelling and punctuation checker for Taglish and every language.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="AyosGram - free grammar, spelling and punctuation checker for Taglish and every language. Ayos ang grammar mo in one tap.">
+  <title>AyosGram - Ayos ang grammar mo in one tap</title>
+  <desc>Free grammar, spelling and punctuation checker. Taglish-friendly, no sign-up.</desc>
   <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a84ff"/>
+      <stop offset="0.55" stop-color="#3b5bff"/>
+      <stop offset="1" stop-color="#6d00e8"/>
+    </linearGradient>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2a0a52"/>
-      <stop offset="1" stop-color="#150329"/>
+      <stop offset="0" stop-color="#f7f8fc"/>
+      <stop offset="1" stop-color="#eceeff"/>
     </linearGradient>
-    <linearGradient id="diag" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fb923c"/>
-      <stop offset="1" stop-color="#ea580c"/>
-    </linearGradient>
-    <pattern id="half" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="3" cy="3" r="3" fill="#7c2d12" opacity="0.28"/>
-    </pattern>
-    <clipPath id="diagclip">
-      <polygon points="660,0 1200,0 1200,340 460,340"/>
-    </clipPath>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#313338" flood-opacity="0.14"/>
+    </filter>
   </defs>
   <style>
     .rise{animation:rise .9s ease-out both}
     .rise2{animation:rise .9s ease-out .15s both}
     .rise3{animation:rise .9s ease-out .3s both}
     @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-    .pulse{animation:pulse 2.4s ease-in-out infinite alternate}
-    @keyframes pulse{from{opacity:.4}to{opacity:1}}
-    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
-    .sans{font-family:Arial,Helvetica,sans-serif}
-    @media (prefers-reduced-motion:reduce){.rise,.rise2,.rise3,.pulse{animation:none}}
+    .check{stroke-dasharray:60;stroke-dashoffset:60;animation:draw 3.6s ease-in-out infinite}
+    @keyframes draw{0%,18%{stroke-dashoffset:60}38%,82%{stroke-dashoffset:0}100%{stroke-dashoffset:60}}
+    .squiggle{stroke-dasharray:8 6;animation:march 1.2s linear infinite}
+    @keyframes march{to{stroke-dashoffset:-14}}
+    .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,Helvetica,sans-serif}
+    @media (prefers-reduced-motion:reduce){.rise,.rise2,.rise3,.check,.squiggle{animation:none}.check{stroke-dashoffset:0}}
   </style>
 
   <rect width="1200" height="340" fill="url(#bg)"/>
-  <polygon points="660,0 1200,0 1200,340 460,340" fill="url(#diag)"/>
-  <g clip-path="url(#diagclip)">
-    <rect x="460" width="740" height="340" fill="url(#half)"/>
-    <polygon points="700,0 790,0 590,340 500,340" fill="#ffffff" opacity="0.14">
-      <animateTransform attributeName="transform" type="translate" values="-260 0;760 0;-260 0" dur="7s" repeatCount="indefinite"/>
-    </polygon>
+  <circle cx="1160" cy="-40" r="190" fill="#0a84ff" opacity="0.08"/>
+  <circle cx="30" cy="360" r="150" fill="#6d00e8" opacity="0.08"/>
+
+  <!-- Logo mark: a + check, blue to purple like the site -->
+  <g class="rise" fill="none" stroke="url(#brand)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 214 132 A 62 62 0 1 0 198 216"/>
+    <path d="M 216 142 L 224 218 L 270 130"/>
   </g>
 
-  <text class="rise mono" x="56" y="58" font-size="14" font-weight="700" letter-spacing="4" fill="#fde68a">FREE GRAMMAR CHECKER</text>
-  <text class="rise2 sans" x="50" y="178" font-size="152" font-weight="900" fill="#ffffff">Ayos</text>
-  <text class="rise3 sans" x="50" y="308" font-size="152" font-weight="900" fill="none" stroke="#fb923c" stroke-width="3">Gram</text>
+  <text class="rise sans" x="300" y="138" font-size="76" font-weight="800" letter-spacing="-1"><tspan fill="#1c1e26">Ayos</tspan><tspan fill="url(#brand)">Gram</tspan></text>
+  <text class="rise2 sans" x="303" y="182" font-size="25" fill="#555a6a">Ayos ang grammar mo in one tap.</text>
+  <text class="rise2 sans" x="303" y="216" font-size="19" fill="#8a90a3">Grammar · Spelling · Punctuation</text>
 
-  <text class="rise2 sans" x="790" y="118" font-size="56" font-weight="900" fill="#2a0a52">Write it</text>
-  <text class="rise2 sans" x="790" y="178" font-size="56" font-weight="900" fill="#2a0a52">right.</text>
-  <text class="rise3 sans" x="792" y="222" font-size="21" fill="#431407" textLength="360" lengthAdjust="spacingAndGlyphs">Grammar, spelling and punctuation</text>
-  <text class="rise3 sans" x="792" y="250" font-size="21" fill="#431407" textLength="360" lengthAdjust="spacingAndGlyphs">for Taglish and every language.</text>
-  <g class="rise3">
-    <rect x="792" y="272" width="216" height="36" rx="18" fill="#2a0a52"/>
-    <circle class="pulse" cx="818" cy="290" r="5" fill="#34d399"/>
-    <text class="mono" x="912" y="295" font-size="13" font-weight="700" letter-spacing="2" fill="#ffffff" text-anchor="middle">LIVE · FREE TO USE</text>
+  <g class="rise3 sans" font-size="15" font-weight="700" text-anchor="middle">
+    <rect x="303" y="240" width="86" height="34" rx="17" fill="#0a84ff"/>
+    <text x="346" y="262" fill="#ffffff">FREE</text>
+    <rect x="401" y="240" width="128" height="34" rx="17" fill="#ffffff" stroke="#d6d9e6"/>
+    <text x="465" y="262" fill="#3b5bff">NO SIGN-UP</text>
+    <rect x="541" y="240" width="150" height="34" rx="17" fill="#ffffff" stroke="#d6d9e6"/>
+    <text x="616" y="262" fill="#6d00e8">ALL LANGUAGES</text>
   </g>
+
+  <!-- Product demo card: before and after -->
+  <g class="rise2" filter="url(#shadow)">
+    <rect x="742" y="48" width="402" height="244" rx="22" fill="#ffffff"/>
+  </g>
+  <text class="sans" x="778" y="92" font-size="13" font-weight="700" letter-spacing="2" fill="#8a90a3">YOUR MESSAGE</text>
+  <text class="sans" x="778" y="132" font-size="25" fill="#3a3f4d">kumusta ka na, miss na kita</text>
+  <path class="squiggle" d="M 778 144 q 8 -7 16 0 q 8 7 16 0 q 8 -7 16 0 q 8 7 16 0 q 8 -7 16 0 q 8 7 16 0 q 8 -7 16 0 q 8 7 16 0" fill="none" stroke="#ff453a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 778 168 L 778 192 M 768 182 L 778 194 L 788 182" fill="none" stroke="url(#brand)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="sans" x="778" y="240" font-size="24" font-weight="700" fill="#1c1e26">Kumusta ka na? Miss na kita.</text>
+  <circle cx="1096" cy="86" r="17" fill="#30d158"/>
+  <path class="check" d="M 1086 86 L 1093 93 L 1107 78" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="sans" x="778" y="272" font-size="15" fill="#8a90a3">Same voice. Ayos na.</text>
 </svg>
