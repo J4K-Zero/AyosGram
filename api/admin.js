@@ -266,7 +266,8 @@ ${Object.keys(st.providers||{}).length ? (() => { const rows = Object.entries(st
 ${customApis.length ? customApis.map((a, i) => `
 <div class="keybox">
 <h3>${esc(a.name)} <span class="pill">Active</span></h3>
-<p class="free">${esc(a.url)}<br>Model: ${esc(a.model)} · Key: ••••${esc(a.key.slice(-4))}</p>
+<p class="free">${esc(a.url)}<br>Key: ••••${esc(a.key.slice(-4))}</p>
+<label>Model</label><div class="addrow"><input type="text" class="apiModelEdit" data-index="${i}" value="${esc(a.model)}" autocomplete="off"><button type="button" class="secondary saveModel" data-index="${i}">Save model</button></div>
 <div class="btnbox"><button type="button" class="secondary testCustomApi" data-index="${i}">Test</button><button type="button" class="danger delCustomApi" data-index="${i}">Remove</button></div>
 <div class="testresult" id="testResult${i}" hidden></div>
 </div>`).join('') : '<div class="emptybox"><b>Wala ka pang nilalagay na API</b><p class="hint">0 APIs added. Mag-add ka sa form sa taas, lalabas dito ang listahan ng mga API mo.</p></div>'}
@@ -404,6 +405,12 @@ if (testFormBtn) testFormBtn.addEventListener('click', () => {
     model: document.getElementById('apiModel').value,
   });
 });
+document.querySelectorAll('.saveModel').forEach((btn) => btn.addEventListener('click', async () => {
+  const input = document.querySelector('.apiModelEdit[data-index="' + btn.dataset.index + '"]');
+  const d = await post({ action: 'update_custom_api_model', index: btn.dataset.index, model: input.value });
+  if (d.ok) { flash('Model saved: ' + d.model, true); }
+  else flash(d.error || 'Could not save model.', false);
+}));
 document.querySelectorAll('.delCustomApi').forEach((btn) => btn.addEventListener('click', async () => {
   if (!confirm('Remove this API?')) return;
   const d = await post({ action: 'remove_custom_api', index: btn.dataset.index });
@@ -509,6 +516,11 @@ module.exports = async (req, res) => {
     return res.status(r.ok ? 200 : 422).json(r);
   }
 
+  if (action === 'update_custom_api_model') {
+    const r = await auth.updateCustomApiModel(body.index, body.model);
+    if (r.ok) await auth.logEvent('admin_custom_api_model_changed', { model: r.model });
+    return res.status(r.ok ? 200 : 422).json(r);
+  }
   if (action === 'test_custom_api') {
     const apis = await auth.getCustomApis();
     const api = apis[parseInt(body.index, 10)];
