@@ -210,27 +210,30 @@
   var page = document.getElementById('settingsPage');
   var statusEl = document.getElementById('status');
 
-  var lastToggleAt = 0;
+  var closeTimer = null;
   function openSettings() {
-    var now = Date.now();
-    if (now - lastToggleAt < 350) return;
-    lastToggleAt = now;
+    clearTimeout(closeTimer);
+    page.classList.remove('closing');
     page.hidden = false;
     profileBtn.setAttribute('aria-expanded', 'true');
     page.scrollTop = 0;
+    document.getElementById('settingsClose').focus({ preventScroll: true });
   }
   function closeSettings() {
-    var now = Date.now();
-    if (now - lastToggleAt < 350) return;
-    lastToggleAt = now;
-    page.hidden = true;
+    if (page.hidden || page.classList.contains('closing')) return;
     profileBtn.setAttribute('aria-expanded', 'false');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { page.hidden = true; profileBtn.focus({ preventScroll: true }); return; }
+    page.classList.add('closing');
+    closeTimer = setTimeout(function () {
+      page.hidden = true;
+      page.classList.remove('closing');
+      profileBtn.focus({ preventScroll: true });
+    }, 220);
   }
   profileBtn.addEventListener('click', openSettings);
-  profileBtn.addEventListener('touchend', function (e) { e.preventDefault(); openSettings(); }, { passive: false });
   document.getElementById('settingsClose').addEventListener('click', closeSettings);
-  document.getElementById('settingsClose').addEventListener('touchend', function (e) { e.preventDefault(); closeSettings(); }, { passive: false });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSettings(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !page.hidden) closeSettings(); });
 
   /* Appearance: Auto follows the system, Light/Dark override */
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -240,7 +243,7 @@
     document.querySelectorAll('#themeSegmented button').forEach(function (b) {
       var active = b.getAttribute('data-theme-choice') === pref;
       b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }
   function currentPref() {
@@ -258,6 +261,7 @@
 
   /* Changelog (rendered inside the settings page) */
   var CHANGELOG = [
+    ['v7.25', 'December 28, 2026', ['May sariling container at GitHub icon na ang Open Source sa Settings', 'Mas smooth ang bukas at sara ng Settings, pati ang Appearance switch', 'Mas malinis at pantay ang Share at About sections']],
     ['v7.24', 'December 28, 2026', ['Mas maayos at pormal na ang Changelog, mahahalagang pagbabago lang sa platform ang ipinapakita', 'Pantay na ang Yes at No buttons sa History confirmation', 'Makikita na sa Settings ang GitHub Open Source ng AyosGram', 'Mas mabilis, mas smooth, at mas magaan gamitin ang buong website']],
     ['v7.23', 'December 28, 2026', ['Binalik ang pamilyar at normal na AyosGram experience', 'Mas mabilis makita ang pinakabagong version pagkatapos mag-refresh']],
     ['v7.16', 'December 28, 2026', ['Mas accurate at mas mabilis ang grammar correction', 'Mas maayos ang Taglish at iba pang wika, hindi ito isinasalin sa English']],
