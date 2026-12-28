@@ -6,6 +6,7 @@
 const crypto = require('crypto');
 const auth = require('../lib/auth');
 const store = require('../lib/store');
+const visitors = require('../lib/visitors');
 const { fixGrammar, PROVIDER_INFO } = require('../lib/grammar');
 
 function esc(s) {
@@ -101,7 +102,26 @@ header .btn,header button{padding:8px 13px;font-size:13px;border-radius:9px}
 #visitors .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:4px 4px 0 rgba(127,127,127,.35)}
 .emptybox{border:2px dashed rgba(127,127,127,.4);border-radius:14px;padding:18px;text-align:center}
 .apicount{display:flex;align-items:center;gap:10px;border:1px solid rgba(127,127,127,.18);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:rgba(127,127,127,.06)}
-.apicount b{font-size:20px;font-family:ui-monospace,Menlo,monospace}`;
+.apicount b{font-size:20px;font-family:ui-monospace,Menlo,monospace}
+/* v7.27 clean admin: Scram-style buttons, flat stats, user rows */
+button,.btn{background:#171A1C;color:#fff;border-radius:10px;text-transform:uppercase;font-size:12px;font-weight:700;letter-spacing:.07em;padding:11px 16px;box-shadow:0 2px 6px rgba(0,0,0,.16)}
+.btn.secondary,button.secondary{background:#FDFCF6;color:#171A1C;border:1px solid rgba(127,127,127,.25)}
+button.danger{background:#B3261E}
+.card{border-radius:16px;box-shadow:none}
+#dashboard .stat,#visitors .stat{border:1px solid rgba(127,127,127,.16);border-radius:14px;box-shadow:none}
+#dashboard .stat b{font-family:inherit}
+.drawer a small{display:none}
+.drawer a{padding:11px 12px;font-size:14px}
+.btnbox{background:none;border:none;padding:0}
+.keybox{border-radius:14px}
+.userrow{border:1px solid rgba(127,127,127,.16);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.user-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.user-main b{font-size:15px}
+.user-when{margin-left:auto;font-size:12px;opacity:.6}
+.user-meta{font-size:13px;opacity:.75;margin-top:4px;word-break:break-word}
+.user-ua{font-size:11px;opacity:.45;margin-top:6px;word-break:break-all;font-family:ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){button,.btn{background:#F2F3F5;color:#171A1C}.btn.secondary,button.secondary{background:#43454D;color:#F2F3F5}button.danger{background:#B3261E;color:#fff}}
+`;
 
 function loginPage(k) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -139,6 +159,8 @@ async function dashboardPage() {
   const logs = await auth.recentLogs();
   const persistent = store.upstashConfigured();
   const customApis = await auth.getCustomApis();
+  const userList = await visitors.recentVisitors();
+  const ago = (t) => { const s = Math.max(0, Math.floor((Date.now()-t)/1000)); if (s<60) return s+'s ago'; if (s<3600) return Math.floor(s/60)+'m ago'; if (s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; };
   const chk = (v) => (v ? 'checked' : '');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" href="/logo.png"><title>Admin — ${esc(s.siteTitle)}</title><style>${CSS}</style></head><body><div class="wrap">
@@ -146,7 +168,7 @@ async function dashboardPage() {
 <nav class="drawer" id="drawer" aria-label="Admin tools">
 <h2><span class="grad">AyosGram</span> Admin</h2><div class="sub">All tools</div>
 <a href="#dashboard">Dashboard<small>Fixes, errors, last engine</small></a>
-<a href="#visitors">Visitor tracking<small>Visits and unique visitors</small></a>
+<a href="#users">Users<small>Device, IP, location</small></a>
 <a href="#apiusage">API usage<small>Which API handled each fix</small></a>
 <a href="#apikeys">API keys<small>Add multiple keys, auto-rotation</small></a>
 <a href="#settings">Site settings<small>Title, limits, maintenance mode</small></a>
@@ -164,20 +186,28 @@ async function dashboardPage() {
 <div class="stat"><b>${st.total.toLocaleString()}</b><span>Total fixes</span></div>
 <div class="stat"><b>${st.today.toLocaleString()}</b><span>Fixes today</span></div>
 <div class="stat"><b>${st.errors.toLocaleString()}</b><span>Errors</span></div>
-<div class="stat"><b style="font-size:15px;padding-top:6px">${esc(st.lastEngine || '—')}</b><span>Last engine used</span></div>
+<div class="stat"><b>${(st.visits||0).toLocaleString()}</b><span>Total visits</span></div>
+<div class="stat"><b>${(st.uniqueToday||[]).length.toLocaleString()}</b><span>Unique today</span></div>
+<div class="stat"><b>${userList.length.toLocaleString()}</b><span>Known users</span></div>
+<div class="stat"><b style="font-size:15px;padding-top:6px">${esc(st.lastEngine || '—')}</b><span>Last engine</span></div>
 </div>
-<p class="hint" style="margin-top:12px">Storage: ${persistent ? '<span class="pill">Persistent · Upstash Redis connected</span>' : '<span class="pill warn">Per-instance memory</span> Settings apply immediately; connect free Upstash Redis in Vercel Storage for permanent counts and settings.'} Site status: ${s.maintenance ? '<span class="pill warn">Maintenance mode ON</span>' : '<span class="pill">Live</span>'}</p>
+<p class="hint" style="margin-top:12px">Storage: ${persistent ? '<span class="pill">Persistent</span>' : '<span class="pill warn">Memory only</span> Connect Upstash Redis in Vercel Storage for permanent data.'} Status: ${s.maintenance ? '<span class="pill warn">Maintenance mode ON</span>' : '<span class="pill">Live</span>'}</p>
 <div class="btnbox"><button type="button" class="secondary" id="testBtn">Test grammar engine</button></div>
 <div class="testout" id="testOut"></div>
 </div>
 
 
-<div class="card section" id="visitors"><h2>Visitor tracking</h2>
-<div class="grid">
-<div class="stat"><b>${(st.visits||0).toLocaleString()}</b><span>Total visits</span></div>
-<div class="stat"><b>${(st.visitsToday||0).toLocaleString()}</b><span>Visits today</span></div>
-<div class="stat"><b>${(st.uniqueToday||[]).length.toLocaleString()}</b><span>Unique visitors today</span></div>
-<div class="stat"><b>${st.today.toLocaleString()}</b><span>Fixes today</span></div>
+
+<div class="card section" id="users"><h2>Users</h2>
+<input id="userSearch" type="text" placeholder="Search device, IP, location…" autocomplete="off">
+<div id="userList" style="margin-top:12px">
+${userList.length ? userList.map((u) => `
+<div class="userrow" data-search="${esc((u.device+' '+u.browser+' '+u.os+' '+u.ip+' '+u.location).toLowerCase())}">
+<div class="user-main"><b>${esc(u.device)}</b><span class="pill">${esc(u.browser)}</span><span class="user-when">${ago(u.lastSeen)}</span></div>
+<div class="user-meta">${esc(u.os)} · ${esc(u.ip)}${u.location ? ' · ' + esc(u.location) : ''} · ${u.visits} visit(s)</div>
+<div class="user-ua">${esc(u.ua)}</div>
+</div>`).join('') : '<div class="emptybox"><b>No users yet</b><p class="hint">New visits appear here.</p></div>'}
+</div>
 </div>
 <p class="hint" style="margin-top:12px">A visit is counted each time the site loads. Unique visitors are counted by a hashed IP per day — no personal data is stored. Counts persist permanently once Upstash Redis is connected.</p>
 </div>
@@ -188,7 +218,7 @@ ${Object.keys(st.providers||{}).length ? (() => { const rows = Object.entries(st
 </div>
 
 <div class="card section" id="apikeys"><h2>API keys</h2>
-<p class="hint">Add your own API: <b>URL + key + model</b>. Any OpenAI-compatible endpoint works. Add many; they race together and if one dies, the next answers. Keys stay on the server, shown masked.${persistent ? '' : ' <b>Note:</b> connect free Upstash Redis so APIs survive redeploys.'}</p>
+<p class="hint">URL + key + model. OpenAI-compatible. Keys stay server-side, masked.</p>
 <div class="apicount"><b>${customApis.length}</b><span>${customApis.length ? 'API(s) added mo — active lahat, nasa listahan sa baba' : 'Wala ka pang API na nilalagay'}</span></div>
 <div class="keybox">
 <h3>Add API</h3>
@@ -216,7 +246,7 @@ ${customApis.length ? customApis.map((a, i) => `
 </form>
 
 <div class="card section" id="security"><h2>Security</h2>
-<p class="hint">This panel is hidden: <b>/admin</b> returns “404 Not Found” unless your secret key is in the URL. Keep that URL private. Sessions expire after 8 hours; 5 failed logins lock the panel for 15 minutes.</p>
+<p class="hint">Hidden panel. Session 8h. 5 failed logins = 15m lock.</p>
 <form id="pwForm">
 <label for="cp">Current password</label><input id="cp" type="password" required autocomplete="current-password">
 <label for="np">New password (min. 10 characters)</label><input id="np" type="password" required autocomplete="new-password">
@@ -229,7 +259,7 @@ ${customApis.length ? customApis.map((a, i) => `
 </div>
 
 <div class="card section" id="logs"><h2>Recent activity log</h2>
-<p class="hint">Submitted text is never stored. Only counts and engine names are logged.</p>
+<p class="hint">Counts and engines only. No submitted text.</p>
 <pre>${esc(logs.length ? logs.slice(-30).join('\n') : 'No activity yet.')}</pre>
 <div class="btnbox"><button type="button" class="danger" id="clearLogsBtn">Clear logs</button></div>
 </div>
@@ -262,6 +292,11 @@ drawer.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click
   setDrawer(false);
 }));
 showSection((location.hash || '#dashboard').slice(1));
+const userSearch = document.getElementById('userSearch');
+if (userSearch) userSearch.addEventListener('input', () => {
+  const q = userSearch.value.toLowerCase();
+  document.querySelectorAll('.userrow').forEach((r) => { r.style.display = r.dataset.search.includes(q) ? '' : 'none'; });
+});
 document.getElementById('logoutBtn').addEventListener('click', async () => { await post({ action: 'logout' }); location.href = '/'; });
 document.getElementById('testBtn').addEventListener('click', async () => {
   const d = await post({ action: 'test_engine' });
