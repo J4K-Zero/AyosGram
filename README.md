@@ -1,41 +1,94 @@
+<div align="center">
+
+<img src="assets/banner.png" alt="AyosGram" width="100%">
+
 # AyosGram
 
-**Free grammar checker for all languages. Fixes spelling, punctuation, capitalization, and grammar while keeping your Taglish, tone, and emojis.**
+**Free grammar, spelling, and punctuation checker for all languages.**
 
-Live: **https://ayosgram.islive.here/** · https://ayosgram.vercel.app/
+[![Live](https://img.shields.io/badge/live-ayosgram.islive.here-1877F2?style=for-the-badge)](https://ayosgram.islive.here/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge)](LICENSE)
+[![Deploy with Vercel](https://img.shields.io/badge/deploy-Vercel-black?style=for-the-badge)](https://vercel.com/new)
+[![Languages](https://img.shields.io/badge/languages-all-brightgreen?style=for-the-badge)](#features)
+
+[Live Website](https://ayosgram.islive.here/) · [Report a Bug](https://github.com/J4K-Zero/AyosGram/issues) · [Request a Feature](https://github.com/J4K-Zero/AyosGram/issues)
+
+</div>
+
+---
+
+## About
+
+AyosGram corrects grammar, spelling, punctuation, and capitalization while preserving the writer's meaning, tone, and personality. It is built for Taglish, the natural mix of Tagalog and English used in everyday Filipino conversation, and it supports every language and script. Messages are never translated; they are corrected in their own language.
+
+Visitors need no account and no API key. The site owner configures AI providers once in a hidden admin panel, and AyosGram automatically switches between APIs and models whenever one fails.
 
 ## Features
-- All languages and scripts supported; never translates your message
-- Taglish-friendly, formal but natural corrections
-- Multiple APIs in admin: different API URL + API key + model entries
-- Automatic switching: if one model/API errors or dies, the next API/model is tried automatically
-- Hidden admin panel: API status, Test all, Edit, visitor and usage counts
-- Speak, Share, Download, Undo, History with favorites and export
-- Pixel-art-styled UI, dark/light/auto, no sign-up for users
 
-## Setup (Vercel)
-1. Import this repo into Vercel.
-2. Connect free Upstash Redis so admin APIs/settings/counts persist.
-3. Set env vars from `.env.example` (ADMIN_USER, ADMIN_PASS_HASH, ADMIN_SECRET_HASH, SESSION_SECRET).
-4. Deploy, open `/admin?k=<your-secret-key>`, add your API entries. Any OpenAI-compatible provider works.
+| Feature | Description |
+|---|---|
+| All languages | Tagalog, Taglish, English, Spanish, and every other language and script |
+| Taglish-friendly | Mixed language, emojis, and expressions are preserved, never translated |
+| Multiple APIs | Add different API URL, API key, and model entries in the admin panel |
+| Automatic switching | If a model or API errors or dies, the next API and alternate models are tried automatically |
+| Admin panel | Hidden, with API status, test-all, edit, visitor tracking, and usage counts |
+| Rich tools | Speak, Share, Download, Undo, History with favorites and export |
+| Modern UI | Pixel-art-styled interface, dark/light/auto appearance, mobile-first |
+| Private by design | API keys stay server-side, masked in admin, never shown to visitors |
 
-Never commit real API keys or secrets; defaults are empty on purpose.
+## Tech Stack
 
-## Caption (ready to post)
-```text
-📝 𝗙𝗥𝗘𝗘 𝗚𝗥𝗔𝗠𝗠𝗔𝗥 𝗖𝗛𝗘𝗖𝗞𝗘𝗥
+- **Frontend:** Vanilla HTML, CSS, and JavaScript
+- **Backend:** Vercel Serverless Functions (Node.js)
+- **Storage:** Upstash Redis (free tier) for APIs, settings, and counts
+- **AI:** Any OpenAI-compatible provider (NVIDIA NIM, Gemini, Groq, OpenRouter, and more)
 
-Hello everyone! Just sharing AyosGram, a free grammar checker made for the Taglish we use in everyday chats.
+## Getting Started
 
-✅ Fixes spelling, punctuation, capitalization and grammar
-✅ Keeps your Taglish, tone and emojis as they are
-✅ Supports all languages
-✅ Free, no sign-up, nothing to download
+### Prerequisites
 
-👉 Try it here: https://ayosgram.islive.here/
-Thank you, and I hope it helps! 🙏
-#AyosGram #GrammarChecker #Taglish #Free
+- A [Vercel](https://vercel.com/) account
+- A free [Upstash Redis](https://upstash.com/) database
+- At least one AI provider API key
+
+### Installation
+
+1. Fork this repository, then import it into [Vercel](https://vercel.com/new).
+2. Connect Upstash Redis from the Vercel Marketplace so admin data persists.
+3. Set the environment variables from [`.env.example`](.env.example):
+
+```bash
+ADMIN_USER=admin
+ADMIN_PASS_HASH=<scrypt salt:hash of your admin password>
+ADMIN_SECRET_HASH=<sha256 of your secret admin key>
+SESSION_SECRET=<any long random string>
 ```
 
+4. Deploy, then open `/admin?k=<your-secret-key>` and sign in.
+5. In **API Keys**, add your providers (URL, key, and model). Add several; AyosGram switches automatically if one fails.
+
+> **Security:** Never commit real API keys, admin hashes, or secrets. This repository ships with empty defaults on purpose. All sensitive values come from environment variables and the admin panel.
+
+## Project Structure
+
+```text
+AyosGram/
+├── api/          # Serverless functions (fix, admin, config, info, csrf)
+├── lib/          # Grammar engine, auth, storage
+├── public/       # Website UI, styles, logo
+├── assets/       # README banner
+├── vercel.json   # Routing and security headers
+└── package.json
+```
+
+## Contributing
+
+Contributions are welcome. Open an issue to discuss a change, or submit a pull request with a clear description of what was fixed or added.
+
 ## License
-MIT. Made by **J4K Zero**.
+
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
+
+## Author
+
+**J4K Zero** · [GitHub](https://github.com/J4K-Zero) · [AyosGram](https://ayosgram.islive.here/)
