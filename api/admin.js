@@ -517,6 +517,13 @@ module.exports = async (req, res) => {
     await auth.logEvent('admin_api_test', { name: api.name, ok: result.ok, category: result.category });
     return res.status(200).json({ ok: true, result });
   }
+  if (action === 'test_custom_api_model') {
+    const apis = await auth.getCustomApis();
+    const api = apis[parseInt(body.index, 10)];
+    if (!api) return res.status(404).json({ ok: false, error: 'API not found. Refresh the panel.' });
+    const result = await testCustomApi({ ...api, model: String(body.model || api.model) });
+    return res.status(200).json({ ok: true, result });
+  }
   if (action === 'test_api_values') {
     const result = await testCustomApi({ url: body.url, key: body.key, model: body.model });
     return res.status(200).json({ ok: true, result });
