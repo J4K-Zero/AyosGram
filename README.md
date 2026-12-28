@@ -17,7 +17,6 @@ Live: **https://ayosgram.islive.here/** · https://ayosgram.vercel.app/
 - Hidden admin panel with API status (Working / Dead), Test all, Edit, visitor and usage counts
 - History, Changelog, dark/light/auto appearance, device/IP/location info
 - No sign-up for users, no API key needed by visitors
-- Android APK included in Releases (offline rules, or bring your own API)
 
 ## Setup (Vercel)
 
