@@ -334,11 +334,16 @@ if (userSearch) userSearch.addEventListener('input', () => {
   document.querySelectorAll('.userrow').forEach((r) => { r.style.display = r.dataset.search.includes(q) ? '' : 'none'; });
 });
 document.getElementById('logoutBtn').addEventListener('click', async () => { await post({ action: 'logout' }); location.href = '/'; });
-document.getElementById('testBtn').addEventListener('click', async () => {
+document.getElementById('testBtn').addEventListener('click', async (e) => {
+  const btn = e.currentTarget, box = document.getElementById('testOut');
+  btn.disabled = true;
+  const t0 = Date.now();
+  box.style.display = 'block'; box.textContent = 'Testing… 0s';
+  const tick = setInterval(() => { box.textContent = 'Testing… ' + Math.round((Date.now() - t0) / 1000) + 's'; }, 500);
   const d = await post({ action: 'test_engine' });
-  const box = document.getElementById('testOut');
-  if (d.ok) { box.innerHTML = '<b>Input:</b> ' + d.sample + '<br><b>Output:</b> ' + d.corrected + '<br><small>Engine: ' + d.engine + ' · ' + d.corrections + ' correction(s)</small>'; box.style.display = 'block'; }
-  else flash(d.error || 'Test failed.', false);
+  clearInterval(tick); btn.disabled = false;
+  if (d.ok) { box.innerHTML = '<b>Input:</b> ' + d.sample + '<br><b>Output:</b> ' + d.corrected + '<br><small>Engine: ' + d.engine + ' · ' + d.corrections + ' correction(s) · ' + Math.round((Date.now() - t0) / 100) / 10 + 's</small>'; }
+  else { box.textContent = 'Exact error: ' + (d.error || 'Test failed.'); }
 });
 document.getElementById('settings').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -377,8 +382,11 @@ function showTest(el, d) {
 }
 async function runTest(btn, box, payload) {
   btn.disabled = true; const old = btn.textContent; btn.textContent = 'Testing…';
-  box.hidden = false; box.className = 'testresult'; box.textContent = 'Testing API…';
+  box.hidden = false; box.className = 'testresult';
+  const t0 = Date.now(); box.textContent = 'Testing API… 0s';
+  const tick = setInterval(() => { box.textContent = 'Testing API… ' + Math.round((Date.now() - t0) / 1000) + 's'; }, 500);
   const d = await post(payload);
+  clearInterval(tick);
   btn.disabled = false; btn.textContent = old;
   if (d && d.result) showTest(box, d.result);
   else { box.className = 'testresult err'; box.textContent = (d && d.error) || 'Test failed.'; }
@@ -516,7 +524,7 @@ module.exports = async (req, res) => {
   if (action === 'test_engine') {
     const s = await auth.settings();
     const sample = 'i has a apple and she dont know about it, salamat sa tulong mo';
-    let r; try { r = await fixGrammar(sample, s); } catch (e) { return res.status(200).json({ ok: false, error: 'Test failed: ' + e.message }); }
+    let r; try { r = await fixGrammar(sample, s); } catch (e) { return res.status(200).json({ ok: false, error: e.message }); }
     return res.status(200).json({ ok: true, sample, corrected: r.corrected, engine: r.engine, corrections: r.corrections.length });
   }
   if (action === 'change_password') {
