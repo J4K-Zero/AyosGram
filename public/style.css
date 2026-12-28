@@ -426,3 +426,11 @@ textarea{resize:none}
   .info-toggle{font-size:14.5px}
   .actions{padding-left:12px;padding-right:12px}
 }
+
+/* v7.28 — History: only the list scrolls, sync + buttons stay fixed */
+.history-body{display:flex;flex-direction:column;overflow:hidden;flex:1;min-height:0}
+#historyList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+.history-footer{flex:none;border-top:1px solid var(--hairline);padding-top:2px;margin-top:6px}
+.history-footer .sync-box{border-top:none;margin-top:8px;padding-top:0}
+.history-footer #historyClear{margin-top:4px}
+.modal-head{flex:none}
