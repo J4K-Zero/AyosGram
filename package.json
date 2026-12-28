@@ -1,0 +1,9 @@
+{
+  "description": "AyosGram \u2014 free grammar checker for all languages (Vercel edition)",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "ayosgram",
+  "private": true,
+  "version": "7.18.0"
+}

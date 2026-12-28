@@ -1,78 +1,41 @@
-# AyosGram Lite
+# AyosGram
 
-**Free Taglish-friendly grammar checker for Android. 100% offline rules, or bring your own AI API for full accuracy.**
+**Free Taglish-friendly grammar checker. Fixes spelling, punctuation, capitalization, and grammar while keeping your Taglish, tone, and emojis.**
 
-![Platform](https://img.shields.io/badge/platform-Android%204.4%2B-green)
-![Size](https://img.shields.io/badge/size-~85KB-blue)
+![Platform](https://img.shields.io/badge/platform-Web%20%2B%20Android-green)
 ![License](https://img.shields.io/badge/license-MIT-yellow)
-![Offline](https://img.shields.io/badge/offline-yes-brightgreen)
+![Deploy](https://img.shields.io/badge/deploy-Vercel-black)
 
-AyosGram Lite fixes spelling, punctuation, capitalization, and grammar while keeping your Taglish, tone, and emojis exactly as they are. It never translates your Tagalog into English.
-
-Try the full web version: **https://ayosgram.islive.here/**
+Live: **https://ayosgram.islive.here/** · https://ayosgram.vercel.app/
 
 ## Features
 
-- **100% offline mode** — built-in grammar rules, no internet, no load, no sign-up
-- **Bring your own API** — add any OpenAI-compatible API URL + API key + model for AI-level accuracy
-- **Taglish-friendly** — "miss ko na sya" becomes "Miss ko na siya.", your style stays yours
-- **Tiny** — about 85KB APK, works on Android 4.4 and up, 32-bit and 64-bit
-- **Private** — your API key is stored only on your phone, never sent anywhere except your chosen API
-- Clean Discord-gray interface, Copy and Clear built in
+- Tagalog, Taglish, English, Spanish, and 30+ languages
+- Never translates your Tagalog into English; your style stays yours
+- **Multiple APIs**: add different API URL + API key + model entries in the admin panel
+- **Automatic switching**: if one model/API errors or dies, AyosGram automatically tries the next API and alternate models until one works
+- Hidden admin panel with API status (Working / Dead), Test all, Edit, visitor and usage counts
+- History, Changelog, dark/light/auto appearance, device/IP/location info
+- No sign-up for users, no API key needed by visitors
+- Android APK included in Releases (offline rules, or bring your own API)
 
-## How to use
+## Setup (Vercel)
 
-1. Install the APK (allow "Install anyway" if Android asks).
-2. Paste your message and tap **Fix Grammar**.
-3. Tap **Copy fixed text** and paste it anywhere.
-
-### Optional: AI mode (more accurate)
-
-Enter your own API details at the top of the app, then tap **Save API**:
-
-| Field | Example (NVIDIA NIM, free) |
-|---|---|
-| API URL | `https://integrate.api.nvidia.com/v1/chat/completions` |
-| API Key | your `nvapi-...` key from https://build.nvidia.com/settings/api-keys |
-| Model | `qwen/qwen4-35b-a3b` |
-
-Any OpenAI-compatible provider works (Gemini, Groq, OpenRouter, Z.AI, and more). If no API is set, the app automatically uses its offline rules.
-
-## Build from source
-
-Requirements: JDK 17 and Android SDK build-tools 34 + platform android-34.
+1. Fork or clone this repo and import it into [Vercel](https://vercel.com/new).
+2. Add a free [Upstash Redis](https://upstash.com/) database (Vercel Marketplace) so admin APIs, settings, and counts persist. The `KV_REST_API_URL` and `KV_REST_API_TOKEN` env vars are picked up automatically.
+3. Set environment variables (see `.env.example`):
 
 ```bash
-export JAVA_HOME=/path/to/jdk-17
-export PATH=$JAVA_HOME/bin:$PATH
-BT=$ANDROID_HOME/build-tools/34.0.0
-AJ=$ANDROID_HOME/platforms/android-34/android.jar
-
-mkdir -p build/classes build/gen
-$BT/aapt2 compile --dir app/src/main/res -o build/res.zip
-$BT/aapt2 link -o build/unsigned.apk -I $AJ \
-  --manifest app/src/main/AndroidManifest.xml --java build/gen build/res.zip
-javac -encoding UTF-8 -cp $AJ -d build/classes \
-  $(find app/src/main/java build/gen -name '*.java')
-$BT/d8 --lib $AJ --output build build/classes/com/j4kzero/ayosgramlite/*.class
-cd build && zip -q unsigned.apk classes.dex && cd ..
-$BT/zipalign -f 4 build/unsigned.apk build/aligned.apk
-$BT/apksigner sign --ks your-key.keystore --out AyosGram-Lite.apk build/aligned.apk
+ADMIN_USER=admin
+ADMIN_PASS_HASH=<scrypt salt:hash of your admin password>
+ADMIN_SECRET_HASH=<sha256 of your secret admin key>
+SESSION_SECRET=<any long random string>
 ```
 
-No Gradle needed. The whole app is three Java files.
+4. Deploy. Open `/admin?k=<your-secret-key>`, sign in, and add your API entries (URL + key + model). Any OpenAI-compatible provider works, for example NVIDIA NIM, Gemini, Groq, or OpenRouter.
+5. Done. Visitors just paste a message and tap Fix Grammar.
 
-## Project structure
-
-```
-app/src/main/
-├── AndroidManifest.xml
-├── java/com/j4kzero/ayosgramlite/
-│   ├── MainActivity.java   # UI
-│   ├── Grammar.java        # offline grammar rules
-│   └── Api.java            # OpenAI-compatible API client
-└── res/drawable/ic_launcher.png
-```
+> Security: never commit real API keys, admin hashes, or secrets. This repo ships with empty defaults on purpose; everything sensitive comes from environment variables and the admin panel.
 
 ## Caption (ready to post)
 
