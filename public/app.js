@@ -261,7 +261,7 @@
 
   /* Changelog (rendered inside the settings page) */
   var CHANGELOG = [
-    ['v7.25', 'December 28, 2026', ['May sariling container at GitHub icon na ang Open Source sa Settings', 'Mas smooth ang bukas at sara ng Settings, pati ang Appearance switch', 'Mas malinis at pantay ang Share at About sections']],
+    ['v7.26', 'December 28, 2026', ['Bagong button at container style: malinis, flat, at mas premium ang dating', 'May sariling itim na container at GitHub icon na ang Open Source sa Settings', 'Mas smooth ang bukas at sara ng Settings, pati ang Appearance switch']],
     ['v7.24', 'December 28, 2026', ['Mas maayos at pormal na ang Changelog, mahahalagang pagbabago lang sa platform ang ipinapakita', 'Pantay na ang Yes at No buttons sa History confirmation', 'Makikita na sa Settings ang GitHub Open Source ng AyosGram', 'Mas mabilis, mas smooth, at mas magaan gamitin ang buong website']],
     ['v7.23', 'December 28, 2026', ['Binalik ang pamilyar at normal na AyosGram experience', 'Mas mabilis makita ang pinakabagong version pagkatapos mag-refresh']],
     ['v7.16', 'December 28, 2026', ['Mas accurate at mas mabilis ang grammar correction', 'Mas maayos ang Taglish at iba pang wika, hindi ito isinasalin sa English']],
