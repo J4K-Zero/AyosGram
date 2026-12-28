@@ -198,7 +198,8 @@
       try { items = JSON.parse(localStorage.getItem('ayosgram-history') || '[]'); } catch (e) { items = []; }
       items = items.filter(function (h) { return h.input !== input; });
       items.unshift({ input: input, corrected: corrected, at: Date.now() });
-      localStorage.setItem('ayosgram-history', JSON.stringify(items.slice(0, 10)));
+      localStorage.setItem('ayosgram-history', JSON.stringify(items.slice(0, 30)));
+      if (window.AyosSync) window.AyosSync.push(items[0]);
     } catch (e) {}
   }
   init();
@@ -261,7 +262,7 @@
 
   /* Changelog (rendered inside the settings page) */
   var CHANGELOG = [
-    ['v7.26', 'December 28, 2026', ['Bagong button at container style: malinis, flat, at mas premium ang dating', 'May sariling itim na container at GitHub icon na ang Open Source sa Settings', 'Mas smooth ang bukas at sara ng Settings, pati ang Appearance switch']],
+    ['v7.27', 'December 28, 2026', ['History sync: hindi mawawala ang history kahit lumipat ka ng browser, gamit ang sync code', 'Mas compact ang GitHub container sa Settings at bumalik ang Share sa About', 'Mas maayos ang admin panel at user tracking']],
     ['v7.24', 'December 28, 2026', ['Mas maayos at pormal na ang Changelog, mahahalagang pagbabago lang sa platform ang ipinapakita', 'Pantay na ang Yes at No buttons sa History confirmation', 'Makikita na sa Settings ang GitHub Open Source ng AyosGram', 'Mas mabilis, mas smooth, at mas magaan gamitin ang buong website']],
     ['v7.23', 'December 28, 2026', ['Binalik ang pamilyar at normal na AyosGram experience', 'Mas mabilis makita ang pinakabagong version pagkatapos mag-refresh']],
     ['v7.16', 'December 28, 2026', ['Mas accurate at mas mabilis ang grammar correction', 'Mas maayos ang Taglish at iba pang wika, hindi ito isinasalin sa English']],
@@ -307,6 +308,7 @@
   });
   document.getElementById('confirmYes').addEventListener('click', function () {
     try { localStorage.removeItem('ayosgram-history'); } catch (e) {}
+    if (window.AyosSync) window.AyosSync.clear();
     closeModal('confirmModal');
     renderHistory();
   });
@@ -323,7 +325,7 @@
     var list = document.getElementById('historyList');
     var items = loadHistory();
     document.getElementById('historyClear').hidden = !items.length;
-    if (!items.length) { list.innerHTML = '<p class="history-empty">No fixes yet. Your last 10 fixes will appear here.</p>'; return; }
+    if (!items.length) { list.innerHTML = '<p class="history-empty">No fixes yet. Your last 30 fixes will appear here, synced across browsers with your code.</p>'; return; }
     list.innerHTML = '';
     items.forEach(function (h) {
       var btn = document.createElement('button');
@@ -412,6 +414,81 @@
     this.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open && !infoLoaded) { infoLoaded = true; loadInfo(); }
   });
+
+
+  /* ----- History sync across browsers (anonymous sync code) ----- */
+  var syncCsrf = '';
+  function syncId() {
+    var id = '';
+    try { id = localStorage.getItem('ayosgram-sync-id') || ''; } catch (e) {}
+    if (!id) {
+      var m = document.cookie.match(/(?:^|; )ayosgram_sync=([A-Za-z0-9]+)/);
+      if (m) id = m[1];
+    }
+    if (!id || id.length < 24) {
+      var bytes = new Uint8Array(18);
+      (window.crypto || {}).getRandomValues ? crypto.getRandomValues(bytes) : bytes.forEach(function (_, i) { bytes[i] = Math.floor(Math.random() * 256); });
+      id = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+    try { localStorage.setItem('ayosgram-sync-id', id); } catch (e) {}
+    document.cookie = 'ayosgram_sync=' + id + '; Path=/; Max-Age=' + (365 * 24 * 3600) + '; SameSite=Lax';
+    return id;
+  }
+  function formatCode(id) { return id.toUpperCase().replace(/(.{6})/g, '$1-').replace(/-$/, ''); }
+  async function syncCall(payload) {
+    if (!syncCsrf) { var r = await fetch('/api/csrf'); syncCsrf = (await r.json()).csrf || ''; }
+    var res = await fetch('/api/history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': syncCsrf },
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  }
+  function localHistory() {
+    try { return JSON.parse(localStorage.getItem('ayosgram-history') || '[]'); } catch (e) { return []; }
+  }
+  function mergeHistory(serverItems) {
+    var seen = {}, merged = [];
+    (serverItems || []).concat(localHistory()).forEach(function (h) {
+      var k = h.input + '\n' + h.corrected;
+      if (!seen[k]) { seen[k] = 1; merged.push(h); }
+    });
+    merged.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    merged = merged.slice(0, 30);
+    try { localStorage.setItem('ayosgram-history', JSON.stringify(merged)); } catch (e) {}
+    return merged;
+  }
+  var syncStatusEl = document.getElementById('syncStatus');
+  function setSyncStatus(t) { if (syncStatusEl) syncStatusEl.textContent = t; }
+  async function syncPull() {
+    try {
+      var d = await syncCall({ action: 'merge', id: syncId(), items: localHistory() });
+      if (d && d.ok) { mergeHistory(d.items); setSyncStatus(d.persistent ? 'Synced.' : 'Synced on this server.'); }
+    } catch (e) { setSyncStatus('Sync unavailable right now.'); }
+  }
+  window.AyosSync = {
+    push: function (item) { if (item) syncCall({ action: 'push', id: syncId(), item: item }).catch(function () {}); },
+    clear: function () { syncCall({ action: 'clear', id: syncId() }).catch(function () {}); }
+  };
+  var syncCodeEl = document.getElementById('syncCode');
+  if (syncCodeEl) syncCodeEl.textContent = formatCode(syncId());
+  var syncCopyBtn = document.getElementById('syncCopy');
+  if (syncCopyBtn) syncCopyBtn.addEventListener('click', function () {
+    var code = formatCode(syncId());
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { setSyncStatus('Code copied. Enter it in your other browser.'); });
+  });
+  var syncUseBtn = document.getElementById('syncUse');
+  if (syncUseBtn) syncUseBtn.addEventListener('click', async function () {
+    var raw = document.getElementById('syncInput').value.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    if (raw.length < 24) { setSyncStatus('That code looks incomplete.'); return; }
+    try { localStorage.setItem('ayosgram-sync-id', raw); } catch (e) {}
+    document.cookie = 'ayosgram_sync=' + raw + '; Path=/; Max-Age=' + (365 * 24 * 3600) + '; SameSite=Lax';
+    if (syncCodeEl) syncCodeEl.textContent = formatCode(raw);
+    await syncPull();
+    renderHistory();
+    setSyncStatus('History synced to this browser.');
+  });
+  syncPull();
 
   document.getElementById('shareBtn').addEventListener('click', function () {
     var url = location.href;
