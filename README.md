@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="AyosGram" width="100%">
+<img src="assets/banner.svg" alt="AyosGram, Write it right. Free grammar, spelling and punctuation checker for Taglish and every language." width="100%">
 
 # AyosGram
 
