@@ -6,7 +6,7 @@
 const crypto = require('crypto');
 const auth = require('../lib/auth');
 const store = require('../lib/store');
-const { fixGrammar, PROVIDER_INFO, testCustomApi } = require('../lib/grammar');
+const { fixGrammar, PROVIDER_INFO } = require('../lib/grammar');
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23,23 +23,23 @@ function readBody(req) {
 
 const CSS = `*{box-sizing:border-box}body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#faf8f5;color:#1a1a1a;margin:0;padding:20px}
 .wrap{max-width:860px;margin:0 auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px}.card{background:#fffefb;border-radius:16px;box-shadow:none;padding:18px;margin-bottom:14px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px}.card{background:#fffefb;border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.05);padding:18px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#faf8f5;border-radius:12px;padding:14px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:#8a857e}
 label{display:block;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:#a09a92;margin:14px 0 6px}
 input[type=text],input[type=url],input[type=number],input[type=password]{width:100%;padding:11px;border:1px solid #e8e4de;border-radius:10px;font-size:15px;background:#fff}
 .check{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px;text-transform:none;letter-spacing:0;color:#1a1a1a;font-weight:500}.check small{display:block;color:#8a857e;font-weight:400}
-button,.btn{background:#3f3f46;color:#fff;border:none;border-radius:11px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
-.btn.secondary,button.secondary{background:#f0ede8;color:#1a1a1a}button.danger{background:#52525b}
-.flash{border-radius:11px;padding:12px 14px;font-size:14px;margin-bottom:14px;display:none}.flash.ok{background:rgba(127,127,127,.16);color:inherit}.flash.err{background:rgba(127,127,127,.28);color:inherit}
-.secret{background:#1a1a1a;color:#e4e4e7;border-radius:11px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all;margin-top:10px;white-space:pre-wrap}
+button,.btn{background:#007aff;color:#fff;border:none;border-radius:11px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.secondary,button.secondary{background:#f0ede8;color:#1a1a1a}button.danger{background:#b3261e}
+.flash{border-radius:11px;padding:12px 14px;font-size:14px;margin-bottom:14px;display:none}.flash.ok{background:#e6f4ea;color:#137333}.flash.err{background:#fdecea;color:#b3261e}
+.secret{background:#1a1a1a;color:#7ee2a0;border-radius:11px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all;margin-top:10px;white-space:pre-wrap}
 pre{background:#faf8f5;border-radius:11px;padding:12px;font-size:12px;overflow:auto;max-height:260px;white-space:pre-wrap}
 .hint{font-size:13px;color:#8a857e;line-height:1.55}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .testout{font-family:Georgia,serif;font-size:16px;background:#faf8f5;border-radius:11px;padding:12px;margin-top:10px;line-height:1.6;display:none}
-.login-wrap{display:flex;align-items:center;justify-content:center;min-height:90dvh}.login-card{background:#fffefb;border-radius:16px;box-shadow:none;padding:28px;width:100%;max-width:360px}
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:90dvh}.login-card{background:#fffefb;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.07);padding:28px;width:100%;max-width:360px}
 .login-card h1{font-size:20px}.login-card .sub{color:#8a857e;font-size:13px;margin:4px 0 8px}.login-card button{width:100%;margin-top:20px}
 .burger{background:#fffefb;border:1px solid #e8e4de;border-radius:11px;width:46px;height:46px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0}
 .burger span{display:block;width:20px;height:2.5px;border-radius:2px;background:#1a1a1a}
-.drawer{position:fixed;top:0;left:0;height:100dvh;width:min(300px,85vw);background:#fffefb;box-shadow:none;transform:translateX(-105%);transition:transform .28s cubic-bezier(.22,1,.36,1);z-index:50;padding:20px 16px;overflow:auto}
+.drawer{position:fixed;top:0;left:0;height:100dvh;width:min(300px,85vw);background:#fffefb;box-shadow:2px 0 24px rgba(0,0,0,.14);transform:translateX(-105%);transition:transform .28s cubic-bezier(.22,1,.36,1);z-index:50;padding:20px 16px;overflow:auto}
 .drawer.open{transform:translateX(0)}
 .drawer h2{font-size:16px;margin:0 0 4px}.drawer .sub{font-size:12px;color:#8a857e;margin-bottom:14px}
 .drawer a{display:block;padding:12px 12px;border-radius:10px;color:#1a1a1a;text-decoration:none;font-size:15px;font-weight:500}
@@ -48,12 +48,12 @@ pre{background:#faf8f5;border-radius:11px;padding:12px;font-size:12px;overflow:a
 .scrim.open{opacity:1;pointer-events:auto}
 .apirow{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #f0ede8;font-size:14px}
 .apirow:last-child{border-bottom:none}.apirow b{font-variant-numeric:tabular-nums}
-.brand{display:flex;align-items:center;gap:12px}.logo-tile{width:52px;height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:none;flex:none;overflow:hidden}.logo-tile img{width:44px;height:44px;object-fit:contain}
+.brand{display:flex;align-items:center;gap:12px}.logo-tile{width:52px;height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(24,119,242,.18);flex:none;overflow:hidden}.logo-tile img{width:44px;height:44px;object-fit:contain}
 .logo-tile.sm{width:40px;height:40px;border-radius:11px}.logo-tile.sm img{width:34px;height:34px}
 .grad{background:linear-gradient(90deg,#1877F2,#00A3FF,#7B5CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
 .login-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:6px}.login-brand .logo-tile{width:72px;height:72px;border-radius:19px;margin-bottom:14px}.login-brand .logo-tile img{width:60px;height:60px}
-input{color:inherit}input:focus{outline:2px solid #71717a;outline-offset:1px;border-color:transparent}
-@media (prefers-color-scheme:dark){body{background:#313338;color:#f2f3f5}.card,.login-card,.drawer,.burger{background:#383A40;box-shadow:none;}
+input{color:inherit}input:focus{outline:2px solid #00A3FF;outline-offset:1px;border-color:transparent}
+@media (prefers-color-scheme:dark){body{background:#313338;color:#f2f3f5}.card,.login-card,.drawer,.burger{background:#383A40;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .stat,pre,.testout{background:#2b2d31}.stat span,.hint,.login-card .sub,.drawer .sub,.drawer a small{color:#b5bac1}label{color:#b5bac1}
 input[type=text],input[type=url],input[type=number],input[type=password]{background:#1e1f22;border-color:#1e1f22;color:#f2f3f5}
 .btn.secondary,button.secondary{background:#2b2d31;color:#f2f3f5}.burger{border-color:#2b2d31}.burger span{background:#f2f3f5}
@@ -66,62 +66,42 @@ input[type=text],input[type=url],input[type=number],input[type=password]{backgro
 .stat{border-radius:16px;padding:16px;position:relative;overflow:hidden;border:1px solid rgba(127,127,127,.12)}
 .stat::after{display:none}
 .stat b{font-size:28px;letter-spacing:-.5px}.stat span{font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(127,127,127,.18);color:inherit}
-.pill.warn{background:rgba(127,127,127,.32);color:inherit}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e6f4ea;color:#137333}
+.pill.warn{background:#fef7e0;color:#b06000}
 .apibar{height:8px;border-radius:4px;background:rgba(127,127,127,.18);margin:4px 0 10px;overflow:hidden}
 .apibar i{display:block;height:100%;border-radius:4px;background:rgba(127,127,127,.6)}
-.drawer a{border-left:3px solid transparent}.drawer a:hover{border-left-color:#71717a}
+.drawer a{border-left:3px solid transparent}.drawer a:hover{border-left-color:#00A3FF}
 @media (min-width:1024px){.drawer{transform:none;box-shadow:none;border-right:1px solid rgba(127,127,127,.16);width:264px}
 .wrap{margin-left:284px;max-width:1000px}.burger{display:none}.scrim{display:none}}
-@media (prefers-color-scheme:dark){.pill{background:rgba(255,255,255,.12)}.pill.warn{background:rgba(255,255,255,.24)}}
+@media (prefers-color-scheme:dark){.pill{background:#1e3a2a;color:#7ee2a0}.pill.warn{background:#3a2f14;color:#f5c542}}
 /* v7.8 clean containers: every button/action in its own box */
 .btnbox{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.14);border-radius:14px;padding:12px;margin-top:14px}
 .btnbox button,.btnbox .btn{flex:1;min-width:150px;text-align:center}
 .keybox{border:1px solid rgba(127,127,127,.16);border-radius:16px;padding:16px;margin-bottom:12px}
 .keybox h3{margin:0;font-size:15px}.keybox .free{font-size:12px;opacity:.65;margin:2px 0 10px}
 .keybox .addrow{display:flex;gap:8px}.keybox .addrow input{flex:1;min-width:0}.keybox .addrow button{flex:none}
-.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(127,127,127,.14);border-radius:999px;padding:5px 6px 5px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:0 6px 8px 0}
-.chip button{padding:2px 9px;font-size:12px;border-radius:999px;background:#52525b}
-.getkey{font-size:13px;font-weight:600;color:inherit;text-decoration:none}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(0,163,255,.12);border-radius:999px;padding:5px 6px 5px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:0 6px 8px 0}
+.chip button{padding:2px 9px;font-size:12px;border-radius:999px;background:#b3261e}
+.getkey{font-size:13px;font-weight:600;color:#00A3FF;text-decoration:none}
 /* v7.9: one section at a time + solid sticky header (no overlap) */
 .section{display:none}.section.active{display:block;animation:fadeIn .25s ease}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 header{background:#faf8f5;margin:0 -20px 16px;padding:14px 20px;border-bottom:1px solid rgba(127,127,127,.16)}
-.drawer a.active{background:rgba(127,127,127,.22);border-left-color:#71717a}
+.drawer a.active{background:rgba(0,163,255,.14);border-left-color:#00A3FF}
 @media (prefers-color-scheme:dark){header{background:#313338}}
-/* v7.11 compact header, neutral menu containers, pixel-style dashboard */
+/* v7.11 compact header, colored menu containers, pixel-style dashboard */
 header{padding:10px 16px;margin-bottom:12px}header h1{font-size:18px}
 .burger{width:40px;height:40px;border-radius:10px;gap:4px}.burger span{width:17px;height:2px}
 header .btn,header button{padding:8px 13px;font-size:13px;border-radius:9px}
 .drawer a{margin-bottom:8px;border:1px solid rgba(127,127,127,.18);background:rgba(127,127,127,.06);border-radius:12px}
 .drawer a.active{background:rgba(127,127,127,.22)}
-#dashboard .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:none;}
+#dashboard .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:4px 4px 0 rgba(127,127,127,.35)}
 #dashboard .stat::after{display:none}
 #dashboard .stat b{font-family:ui-monospace,Menlo,monospace}
-#visitors .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:none;}
+#visitors .stat{border:2px solid rgba(127,127,127,.35);border-radius:6px;box-shadow:4px 4px 0 rgba(127,127,127,.35)}
 .emptybox{border:2px dashed rgba(127,127,127,.4);border-radius:14px;padding:18px;text-align:center}
 .apicount{display:flex;align-items:center;gap:10px;border:1px solid rgba(127,127,127,.18);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:rgba(127,127,127,.06)}
-.apicount b{font-size:20px;font-family:ui-monospace,Menlo,monospace}
-.statusline{font-size:13px;opacity:.8;margin:6px 0 0;line-height:1.55;word-break:break-word}
-details.editbox{margin-top:12px;border-top:1px solid rgba(127,127,127,.18);padding-top:10px}
-details.editbox summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
-.testresults{margin-top:12px;display:none}.testresults .apirow{align-items:flex-start}
-.testresults small{display:block;opacity:.7;margin-top:2px;word-break:break-word}
-/* v7.20 pixel-style containers/buttons, neutral gray only */
-.card,.login-card,.keybox,.btnbox,.apicount,.emptybox{border:2px solid rgba(127,127,127,.45);border-radius:4px;box-shadow:none;}
-button,.btn,.burger{border:2px solid rgba(127,127,127,.55);border-radius:4px;box-shadow:none;font-family:ui-monospace,Menlo,monospace;letter-spacing:.2px}
-button:active,.btn:active{transform:translate(2px,2px);box-shadow:none;}
-.drawer a{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:none;}
-.stat{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:none;}
-.stat b,.apicount b{font-family:ui-monospace,Menlo,monospace}
-.pill,.chip{border:2px solid rgba(127,127,127,.4);border-radius:3px;box-shadow:none;font-family:ui-monospace,Menlo,monospace}
-input[type=text],input[type=url],input[type=number],input[type=password]{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:none;}
-.flash,.secret,pre,.testout{border:2px solid rgba(127,127,127,.4);border-radius:4px}
-.logo-tile{border-radius:4px}
-*{overflow-wrap:break-word}
-.apirow{gap:8px}.apirow>*{min-width:0}
-@media (max-width:430px){body{padding:12px}.card{padding:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}button,.btn{padding:10px 12px;font-size:14px}}
-`;
+.apicount b{font-size:20px;font-family:ui-monospace,Menlo,monospace}`;
 
 function loginPage(k) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -159,14 +139,12 @@ async function dashboardPage() {
   const logs = await auth.recentLogs();
   const persistent = store.upstashConfigured();
   const customApis = await auth.getCustomApis();
-  const apiStatus = await auth.getApiStatus();
-  const successRate = st.total ? Math.round(((st.total - st.errors) / st.total) * 100) : 100;
   const chk = (v) => (v ? 'checked' : '');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" href="/logo.png"><title>Admin — ${esc(s.siteTitle)}</title><style>${CSS}</style></head><body><div class="wrap">
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Admin tools">
-<h2><span class="grad">AyosGram</span> Admin</h2><div class="sub">All tools · v7.20</div>
+<h2><span class="grad">AyosGram</span> Admin</h2><div class="sub">All tools</div>
 <a href="#dashboard">Dashboard<small>Fixes, errors, last engine</small></a>
 <a href="#visitors">Visitor tracking<small>Visits and unique visitors</small></a>
 <a href="#apiusage">API usage<small>Which API handled each fix</small></a>
@@ -187,10 +165,7 @@ async function dashboardPage() {
 <div class="stat"><b>${st.today.toLocaleString()}</b><span>Fixes today</span></div>
 <div class="stat"><b>${st.errors.toLocaleString()}</b><span>Errors</span></div>
 <div class="stat"><b style="font-size:15px;padding-top:6px">${esc(st.lastEngine || '—')}</b><span>Last engine used</span></div>
-<div class="stat"><b>${customApis.length}</b><span>APIs added</span></div>
-<div class="stat"><b>${successRate}%</b><span>Fix success rate</span></div>
 </div>
-<p class="hint" style="margin-top:12px">Last winning API/model: <b>${esc(st.lastProvider || '—')}</b>. If a model dies or an API errors, AyosGram automatically switches to the next model, then the next API entry, until one works.</p>
 <p class="hint" style="margin-top:12px">Storage: ${persistent ? '<span class="pill">Persistent · Upstash Redis connected</span>' : '<span class="pill warn">Per-instance memory</span> Settings apply immediately; connect free Upstash Redis in Vercel Storage for permanent counts and settings.'} Site status: ${s.maintenance ? '<span class="pill warn">Maintenance mode ON</span>' : '<span class="pill">Live</span>'}</p>
 <div class="btnbox"><button type="button" class="secondary" id="testBtn">Test grammar engine</button></div>
 <div class="testout" id="testOut"></div>
@@ -213,7 +188,7 @@ ${Object.keys(st.providers||{}).length ? (() => { const rows = Object.entries(st
 </div>
 
 <div class="card section" id="apikeys"><h2>API keys</h2>
-<p class="hint">Add your own API: <b>URL + key + model</b>. Any OpenAI-compatible endpoint works. Add many different entries; if one model/API dies or errors, AyosGram automatically switches to an alternate model, then to the next entry, until one works. Keys stay on the server, shown masked.${persistent ? '' : ' <b>Note:</b> connect free Upstash Redis so APIs survive redeploys.'}</p>
+<p class="hint">Add your own API: <b>URL + key + model</b>. Any OpenAI-compatible endpoint works. Add many; they race together and if one dies, the next answers. Keys stay on the server, shown masked.${persistent ? '' : ' <b>Note:</b> connect free Upstash Redis so APIs survive redeploys.'}</p>
 <div class="apicount"><b>${customApis.length}</b><span>${customApis.length ? 'API(s) added mo — active lahat, nasa listahan sa baba' : 'Wala ka pang API na nilalagay'}</span></div>
 <div class="keybox">
 <h3>Add API</h3>
@@ -223,30 +198,12 @@ ${Object.keys(st.providers||{}).length ? (() => { const rows = Object.entries(st
 <label for="apiModel">Model</label><input id="apiModel" type="text" placeholder="e.g. gemini-3.5-flash-lite" autocomplete="off">
 <div class="btnbox"><button type="button" id="addCustomApi">Add API</button></div>
 </div>
-${customApis.length ? '<div class="btnbox"><button type="button" class="secondary" id="testAllBtn">Test all APIs</button></div><div class="testresults" id="testAllOut"></div>' : ''}
-${customApis.length ? customApis.map((a, i) => {
-  const stt = apiStatus[auth.apiStatusKey(a)];
-  const statusHtml = stt
-    ? (stt.ok
-        ? '<span class="pill">Working</span> Last OK: ' + esc(stt.at.replace('T', ' ').slice(0, 16)) + ' UTC' + (stt.modelUsed ? ' · Model used: <b>' + esc(stt.modelUsed) + '</b>' : '') + ' · ' + (stt.okCount || 0) + ' ok / ' + (stt.failCount || 0) + ' fail'
-        : '<span class="pill warn">Dead / error</span> Last fail: ' + esc(stt.at.replace('T', ' ').slice(0, 16)) + ' UTC · ' + (stt.okCount || 0) + ' ok / ' + (stt.failCount || 0) + ' fail' + (stt.error ? '<br>' + esc(stt.error) : ''))
-    : '<span class="pill warn">Not tested yet</span> Pindutin ang Test para ma-check.';
-  return `
+${customApis.length ? customApis.map((a, i) => `
 <div class="keybox">
-<h3>${i + 1}. ${esc(a.name)}</h3>
+<h3>${esc(a.name)} <span class="pill">Active</span></h3>
 <p class="free">${esc(a.url)}<br>Model: ${esc(a.model)} · Key: ••••${esc(a.key.slice(-4))}</p>
-<p class="statusline">${statusHtml}</p>
-<div class="btnbox"><button type="button" class="secondary testApi" data-index="${i}">Test this API</button><button type="button" class="danger delCustomApi" data-index="${i}">Remove</button></div>
-<div class="testout" id="testOut${i}"></div>
-<details class="editbox"><summary>Edit this API (URL / key / model)</summary>
-<label>Name</label><input type="text" class="editName" data-index="${i}" value="${esc(a.name)}" maxlength="40">
-<label>API URL</label><input type="url" class="editUrl" data-index="${i}" value="${esc(a.url)}" autocomplete="off">
-<label>API key (blank = keep current ••••${esc(a.key.slice(-4))})</label><input type="password" class="editKey" data-index="${i}" placeholder="Blank keeps current key" autocomplete="off">
-<label>Model</label><input type="text" class="editModel" data-index="${i}" value="${esc(a.model)}" autocomplete="off">
-<div class="btnbox"><button type="button" class="saveEditApi" data-index="${i}">Save changes</button></div>
-</details>
-</div>`;
-}).join('') : '<div class="emptybox"><b>Wala ka pang nilalagay na API</b><p class="hint">0 APIs added. Mag-add ka sa form sa taas, lalabas dito ang listahan ng mga API mo.</p></div>'}
+<div class="btnbox"><button type="button" class="danger delCustomApi" data-index="${i}">Remove this API</button></div>
+</div>`).join('') : '<div class="emptybox"><b>Wala ka pang nilalagay na API</b><p class="hint">0 APIs added. Mag-add ka sa form sa taas, lalabas dito ang listahan ng mga API mo.</p></div>'}
 </div>
 
 <form class="card section" id="settings"><h2>Site settings</h2>
@@ -336,37 +293,6 @@ document.querySelectorAll('.delCustomApi').forEach((btn) => btn.addEventListener
   const d = await post({ action: 'remove_custom_api', index: btn.dataset.index });
   if (d.ok) { flash('API removed. Reloading…', true); setTimeout(() => location.reload(), 700); }
   else flash(d.error || 'Could not remove API.', false);
-}));
-function escHtml(x) { return String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-document.querySelectorAll('.testApi').forEach((btn) => btn.addEventListener('click', async () => {
-  const i = btn.dataset.index;
-  const box = document.getElementById('testOut' + i);
-  box.textContent = 'Testing…'; box.style.display = 'block';
-  const d = await post({ action: 'test_api', index: i });
-  if (d.result && d.result.ok) {
-    box.innerHTML = '<b>Working</b> · Model used: <b>' + escHtml(d.result.modelUsed) + '</b>' + (d.result.switched ? ' (auto-switched from dead model)' : '') + ' · ' + d.result.ms + 'ms<br><small>' + escHtml(d.result.corrected) + '</small>';
-  } else {
-    box.innerHTML = '<b>Dead / error</b> · Tried: ' + escHtml((d.result && d.result.tried || []).join(', ')) + '<br><small>' + escHtml((d.result && d.result.error) || d.error || 'Test failed.') + '</small>';
-  }
-}));
-const testAllBtn = document.getElementById('testAllBtn');
-if (testAllBtn) testAllBtn.addEventListener('click', async () => {
-  const out = document.getElementById('testAllOut');
-  out.innerHTML = '<p class="hint">Testing all APIs…</p>'; out.style.display = 'block';
-  const d = await post({ action: 'test_all_apis' });
-  if (!d.ok) { out.innerHTML = '<p class="hint">' + escHtml(d.error || 'Test failed.') + '</p>'; return; }
-  out.innerHTML = d.results.map((r) => '<div class="apirow"><span><b>' + escHtml(r.name) + '</b><small>' +
-    (r.ok ? 'Working · model used: ' + escHtml(r.modelUsed) + (r.switched ? ' (auto-switched)' : '') + ' · ' + r.ms + 'ms'
-          : 'Dead / error · tried: ' + escHtml((r.tried || []).join(', ')) + '<br>' + escHtml(r.error || '')) +
-    '</small></span><span class="pill' + (r.ok ? '' : ' warn') + '">' + (r.ok ? 'OK' : 'FAIL') + '</span></div>').join('');
-});
-document.querySelectorAll('.saveEditApi').forEach((btn) => btn.addEventListener('click', async () => {
-  const i = btn.dataset.index;
-  const pick = (cls) => document.querySelector('.' + cls + '[data-index="' + i + '"]').value;
-  const d = await post({ action: 'update_custom_api', index: i,
-    name: pick('editName'), url: pick('editUrl'), key: pick('editKey'), model: pick('editModel') });
-  if (d.ok) { flash('API updated. Reloading…', true); setTimeout(() => location.reload(), 700); }
-  else flash(d.error || 'Could not update API.', false);
 }));
 document.getElementById('pwForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -466,31 +392,11 @@ module.exports = async (req, res) => {
     if (r.ok) await auth.logEvent('admin_custom_api_removed', {});
     return res.status(r.ok ? 200 : 422).json(r);
   }
-  if (action === 'update_custom_api') {
-    const r = await auth.updateCustomApi(body.index, { name: body.name, url: body.url, key: body.key, model: body.model });
-    if (r.ok) await auth.logEvent('admin_custom_api_updated', {});
-    return res.status(r.ok ? 200 : 422).json(r);
-  }
-  if (action === 'test_api') {
-    const apis = await auth.getCustomApis();
-    const i = parseInt(body.index, 10);
-    if (!(i >= 0 && i < apis.length)) return res.status(422).json({ ok: false, error: 'API not found.' });
-    const result = await testCustomApi(apis[i]);
-    await auth.logEvent('admin_api_tested', { ok: result.ok ? '1' : '0' });
-    return res.status(200).json({ ok: true, result });
-  }
-  if (action === 'test_all_apis') {
-    const apis = await auth.getCustomApis();
-    if (!apis.length) return res.status(422).json({ ok: false, error: 'No APIs added yet.' });
-    const results = await Promise.all(apis.map(async (api) => ({ name: api.name, ...(await testCustomApi(api)) })));
-    await auth.logEvent('admin_all_apis_tested', { count: results.length });
-    return res.status(200).json({ ok: true, results });
-  }
   if (action === 'test_engine') {
     const s = await auth.settings();
     const sample = 'i has a apple and she dont know about it, salamat sa tulong mo';
     let r; try { r = await fixGrammar(sample, s); } catch (e) { return res.status(200).json({ ok: false, error: 'Test failed: ' + e.message }); }
-    return res.status(200).json({ ok: true, sample, corrected: r.corrected, engine: r.engine, provider: r.provider, modelUsed: r.modelUsed || '', corrections: r.corrections.length });
+    return res.status(200).json({ ok: true, sample, corrected: r.corrected, engine: r.engine, corrections: r.corrections.length });
   }
   if (action === 'change_password') {
     if (!(await auth.verifyPasswordAsync(String(body.current || '')))) {
