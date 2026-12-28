@@ -5,6 +5,11 @@
   var outputBox = document.getElementById('outputBox');
   var copyBtn = document.getElementById('copyBtn');
   var downloadBtn = document.getElementById('downloadBtn');
+  var speakBtn = document.getElementById('speakBtn');
+  var shareFixedBtn = document.getElementById('shareFixedBtn');
+  var undoBar = document.getElementById('undoBar');
+  var undoBtn = document.getElementById('undoBtn');
+  var undoSnapshot = null, undoTimer = null, lastLang = '';
   var statusEl = document.getElementById('status');
   var charCount = document.getElementById('charCount');
   var engineLabel = document.getElementById('engineLabel');
@@ -32,8 +37,7 @@
         outputBox.textContent = 'Fixed text will appear here.';
         correctionsBox.hidden = true;
         setLang('');
-        copyBtn.style.display = 'none';
-        downloadBtn.style.display = 'none';
+        copyBtn.style.display = 'none'; downloadBtn.style.display = 'none'; speakBtn.style.display = 'none'; shareFixedBtn.style.display = 'none';
         lastCorrected = '';
         statusEl.textContent = '';
       }
@@ -114,8 +118,7 @@
     statusEl.textContent = 'Checking…';
     outputBox.classList.add('empty');
     outputBox.textContent = 'Please wait…';
-    copyBtn.style.display = 'none';
-    downloadBtn.style.display = 'none';
+    copyBtn.style.display = 'none'; downloadBtn.style.display = 'none'; speakBtn.style.display = 'none'; shareFixedBtn.style.display = 'none';
     correctionsBox.hidden = true;
     setLang('');
     try {
@@ -137,9 +140,8 @@
       outputBox.classList.remove('fresh');
       void outputBox.offsetWidth;
       outputBox.classList.add('fresh');
-      copyBtn.style.display = 'inline-flex';
-      downloadBtn.style.display = 'inline-flex';
-      setLang(data.langName || '');
+      copyBtn.style.display = 'inline-flex'; downloadBtn.style.display = 'inline-flex'; speakBtn.style.display = 'inline-flex'; shareFixedBtn.style.display = 'inline-flex';
+      lastLang = data.lang || ''; setLang(data.langName || '');
       showCorrections(data.corrections || []);
       saveHistory(text, lastCorrected);
       statusEl.textContent = data.changed ? 'Done' : 'Already correct';
@@ -155,19 +157,37 @@
   }
 
   function clearAll() {
+    undoSnapshot = { input: inputText.value, corrected: lastCorrected, output: outputBox.textContent };
     inputText.value = '';
     inputText.style.height = 'auto';
     outputBox.textContent = 'Fixed text will appear here.';
     outputBox.classList.add('empty');
-    copyBtn.style.display = 'none';
-    downloadBtn.style.display = 'none';
+    copyBtn.style.display = 'none'; downloadBtn.style.display = 'none'; speakBtn.style.display = 'none'; shareFixedBtn.style.display = 'none';
     correctionsBox.hidden = true;
     setLang('');
     statusEl.textContent = '';
     lastCorrected = '';
     updateButtonState();
     inputText.focus();
+    if (undoSnapshot.input || undoSnapshot.corrected) {
+      undoBar.hidden = false;
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(function () { undoBar.hidden = true; undoSnapshot = null; }, 6000);
+    }
   }
+  undoBtn.addEventListener('click', function () {
+    if (!undoSnapshot) return;
+    inputText.value = undoSnapshot.input;
+    lastCorrected = undoSnapshot.corrected;
+    if (lastCorrected) {
+      outputBox.classList.remove('empty');
+      outputBox.textContent = lastCorrected;
+      copyBtn.style.display = 'inline-flex'; downloadBtn.style.display = 'inline-flex';
+      speakBtn.style.display = 'inline-flex'; shareFixedBtn.style.display = 'inline-flex';
+    }
+    undoBar.hidden = true; undoSnapshot = null;
+    autoGrow(); updateButtonState(); inputText.focus();
+  });
 
   async function copyOutput() {
     if (!lastCorrected) return;
@@ -185,6 +205,21 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
+  var LANG_TAG = { en:'en-US', tl:'fil-PH', tgl:'fil-PH', es:'es-ES', fr:'fr-FR', de:'de-DE', id:'id-ID', pt:'pt-BR', it:'it-IT', nl:'nl-NL', tr:'tr-TR', pl:'pl-PL', sv:'sv-SE', da:'da-DK', fi:'fi-FI', cs:'cs-CZ', hu:'hu-HU', ro:'ro-RO', el:'el-GR', uk:'uk-UA', ru:'ru-RU', vi:'vi-VN', zh:'zh-CN', ja:'ja-JP', ko:'ko-KR', ar:'ar-SA', hi:'hi-IN', th:'th-TH', he:'he-IL', bn:'bn-IN', ta:'ta-IN', te:'te-IN', ml:'ml-IN', kn:'kn-IN', gu:'gu-IN', pa:'pa-IN', si:'si-LK', my:'my-MM', km:'km-KH', lo:'lo-LA', ka:'ka-GE', hy:'hy-AM', am:'am-ET', mn:'mn-MN', ms:'ms-MY' };
+  speakBtn.addEventListener('click', function () {
+    if (!lastCorrected || !window.speechSynthesis) { statusEl.textContent = 'Speak is not supported on this device.'; return; }
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); document.getElementById('speakLabel').textContent = 'Speak'; return; }
+    var u = new SpeechSynthesisUtterance(lastCorrected);
+    u.lang = LANG_TAG[lastLang] || 'en-US';
+    u.onend = u.onerror = function () { document.getElementById('speakLabel').textContent = 'Speak'; };
+    document.getElementById('speakLabel').textContent = 'Stop';
+    speechSynthesis.speak(u);
+  });
+  shareFixedBtn.addEventListener('click', function () {
+    if (!lastCorrected) return;
+    if (navigator.share) navigator.share({ title: 'AyosGram', text: lastCorrected }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(lastCorrected).then(function () { statusEl.textContent = 'Copied — share it anywhere.'; }).catch(function () {});
+  });
   fixBtn.addEventListener('click', fixGrammar);
   clearBtn.addEventListener('click', clearAll);
   copyBtn.addEventListener('click', copyOutput);
@@ -197,8 +232,10 @@
       var items = [];
       try { items = JSON.parse(localStorage.getItem('ayosgram-history') || '[]'); } catch (e) { items = []; }
       items = items.filter(function (h) { return h.input !== input; });
-      items.unshift({ input: input, corrected: corrected, at: Date.now() });
-      localStorage.setItem('ayosgram-history', JSON.stringify(items.slice(0, 10)));
+      items.unshift({ input: input, corrected: corrected, at: Date.now(), fav: false });
+      var favs = items.filter(function (h) { return h.fav; });
+      var rest = items.filter(function (h) { return !h.fav; }).slice(0, 10);
+      localStorage.setItem('ayosgram-history', JSON.stringify(favs.concat(rest).slice(0, 30)));
     } catch (e) {}
   }
   init();
@@ -258,6 +295,7 @@
 
   /* Changelog (rendered inside the settings page) */
   var CHANGELOG = [
+    ['v7.19', 'Dec 28, 2026', ['Bagong pixel-style na itsura ng mga button at container', 'May Speak, Share at Undo na', 'Puwede nang i-star at i-export ang History', 'Mas maayos ang fit ng text sa lahat ng phone']],
     ['v7.18', 'Dec 28, 2026', ['Mas matalino na ang AyosGram', 'Automatic na pumipili ng gumaganang model para tuloy-tuloy ang pag-ayos', 'Mas maaasahan kahit may abala sa serbisyo']],
     ['v7.17', 'Dec 28, 2026', ['Mas mabilis at mas accurate na pag-ayos ng grammar', 'Bagong tahanan ng AyosGram sa ayosgram.islive.here', 'Mas malinis at mas maayos na itsura ng website']],
     ['v7.0', 'Dec 15, 2026', ['Bagong loading screen gamit ang AyosGram logo', 'Mas malinis na profile at settings', 'Mas smooth na galaw at sakto ang fit sa lahat ng device', 'History: may kumpirmasyon bago burahin lahat']],
@@ -319,14 +357,26 @@
     var list = document.getElementById('historyList');
     var items = loadHistory();
     document.getElementById('historyClear').hidden = !items.length;
+    document.getElementById('historyExport').hidden = !items.length;
     if (!items.length) { list.innerHTML = '<p class="history-empty">No fixes yet. Your last 10 fixes will appear here.</p>'; return; }
     list.innerHTML = '';
-    items.forEach(function (h) {
+    items.forEach(function (h, idx) {
+      var wrap = document.createElement('div'); wrap.className = 'history-row';
       var btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'history-item';
       var inp = document.createElement('span'); inp.className = 'history-in'; inp.textContent = h.input;
       var out = document.createElement('span'); out.className = 'history-out'; out.textContent = h.corrected;
       btn.appendChild(inp); btn.appendChild(out);
+      var star = document.createElement('button');
+      star.type = 'button'; star.className = 'history-star' + (h.fav ? ' fav' : '');
+      star.setAttribute('aria-label', h.fav ? 'Remove favorite' : 'Add favorite');
+      star.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="' + (h.fav ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6 .9-4.4 4.2 1.1 6-5.4-2.9L6.6 19.6l1.1-6L3.3 9.4l6-.9z"/></svg>';
+      star.addEventListener('click', function () {
+        var all = loadHistory();
+        if (all[idx]) { all[idx].fav = !all[idx].fav; try { localStorage.setItem('ayosgram-history', JSON.stringify(all)); } catch (e) {} }
+        renderHistory();
+      });
+      wrap.appendChild(btn); wrap.appendChild(star);
       btn.addEventListener('click', function () {
         var box = document.getElementById('inputText');
         box.value = h.input;
@@ -334,9 +384,18 @@
         closeModal('historyModal');
         box.focus();
       });
-      list.appendChild(btn);
+      list.appendChild(wrap);
     });
   }
+  document.getElementById('historyExport').addEventListener('click', function () {
+    var items = loadHistory();
+    if (!items.length) return;
+    var text = items.map(function (h, i) { return (i + 1) + '. ' + (h.fav ? '[Favorite] ' : '') + '\nOriginal: ' + h.input + '\nFixed: ' + h.corrected; }).join('\n\n');
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ayosgram-history.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
   /* ----- Information: device, IP, location (in profile) ----- */
   var infoLoaded = false;
   function deviceInfo() {

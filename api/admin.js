@@ -106,7 +106,22 @@ header .btn,header button{padding:8px 13px;font-size:13px;border-radius:9px}
 details.editbox{margin-top:12px;border-top:1px solid rgba(127,127,127,.18);padding-top:10px}
 details.editbox summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
 .testresults{margin-top:12px;display:none}.testresults .apirow{align-items:flex-start}
-.testresults small{display:block;opacity:.7;margin-top:2px;word-break:break-word}`;
+.testresults small{display:block;opacity:.7;margin-top:2px;word-break:break-word}
+/* v7.19 pixel-style containers/buttons, neutral gray only */
+.card,.login-card,.keybox,.btnbox,.apicount,.emptybox{border:2px solid rgba(127,127,127,.45);border-radius:4px;box-shadow:5px 5px 0 rgba(127,127,127,.35)}
+button,.btn,.burger{border:2px solid rgba(127,127,127,.55);border-radius:4px;box-shadow:3px 3px 0 rgba(127,127,127,.45);font-family:ui-monospace,Menlo,monospace;letter-spacing:.2px}
+button:active,.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(127,127,127,.45)}
+.drawer a{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:3px 3px 0 rgba(127,127,127,.3)}
+.stat{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:4px 4px 0 rgba(127,127,127,.35)}
+.stat b,.apicount b{font-family:ui-monospace,Menlo,monospace}
+.pill,.chip{border:2px solid rgba(127,127,127,.4);border-radius:3px;box-shadow:2px 2px 0 rgba(127,127,127,.3);font-family:ui-monospace,Menlo,monospace}
+input[type=text],input[type=url],input[type=number],input[type=password]{border:2px solid rgba(127,127,127,.4);border-radius:4px;box-shadow:inset 2px 2px 0 rgba(127,127,127,.15)}
+.flash,.secret,pre,.testout{border:2px solid rgba(127,127,127,.4);border-radius:4px}
+.logo-tile{border-radius:4px}
+*{overflow-wrap:break-word}
+.apirow{gap:8px}.apirow>*{min-width:0}
+@media (max-width:430px){body{padding:12px}.card{padding:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}button,.btn{padding:10px 12px;font-size:14px}}
+`;
 
 function loginPage(k) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -151,7 +166,7 @@ async function dashboardPage() {
 <meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" href="/logo.png"><title>Admin — ${esc(s.siteTitle)}</title><style>${CSS}</style></head><body><div class="wrap">
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Admin tools">
-<h2><span class="grad">AyosGram</span> Admin</h2><div class="sub">All tools · v7.18</div>
+<h2><span class="grad">AyosGram</span> Admin</h2><div class="sub">All tools · v7.19</div>
 <a href="#dashboard">Dashboard<small>Fixes, errors, last engine</small></a>
 <a href="#visitors">Visitor tracking<small>Visits and unique visitors</small></a>
 <a href="#apiusage">API usage<small>Which API handled each fix</small></a>

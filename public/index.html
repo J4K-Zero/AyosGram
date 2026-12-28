@@ -76,6 +76,8 @@
       <div class="output-box empty" id="outputBox">Fixed text will appear here.</div>
       <div class="output-actions">
         <button class="btn-copy" id="copyBtn" type="button" style="display:none"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copyLabel">Copy</span></button>
+        <button class="btn-copy" id="speakBtn" type="button" style="display:none"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg><span id="speakLabel">Speak</span></button>
+        <button class="btn-copy" id="shareFixedBtn" type="button" style="display:none"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share</span></button>
         <button class="btn-copy" id="downloadBtn" type="button" style="display:none"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>Download</span></button>
       </div>
       <details class="corrections" id="correctionsBox" hidden>
@@ -88,6 +90,7 @@
 
 <div class="status" id="status" role="status" aria-live="polite"></div>
 
+<div class="undo-bar" id="undoBar" hidden><span>Cleared.</span><button type="button" id="undoBtn">Undo</button></div>
 <div class="actions">
   <button class="btn-secondary" id="clearBtn" type="button"><span>Clear</span></button>
   <button class="btn-primary" id="fixBtn" type="button" disabled><span id="fixLabel">Fix Grammar</span></button>
@@ -112,6 +115,7 @@
     </div>
     <div class="modal-body">
       <div id="historyList"></div>
+      <button class="btn-copy" id="historyExport" type="button" hidden><span>Export history</span></button>
       <button class="btn-copy" id="historyClear" type="button" hidden><span>Clear history</span></button>
     </div>
   </div>
@@ -164,7 +168,7 @@
       <button class="btn-copy" id="shareBtn" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share</span></button>
     </div>
 
-    <div class="menu-version">AyosGram v7.18</div>
+    <div class="menu-version">AyosGram v7.19</div>
   </div>
 </section>
 
