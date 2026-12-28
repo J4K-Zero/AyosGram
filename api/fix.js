@@ -1,6 +1,7 @@
 'use strict';
 const auth = require('../lib/auth');
 const { fixGrammar } = require('../lib/grammar');
+const visitors = require('../lib/visitors');
 
 module.exports = async (req, res) => {
   auth.securityHeaders(res);
@@ -45,6 +46,7 @@ module.exports = async (req, res) => {
     const result = await fixGrammar(trimmed, s);
     await auth.statsBump(true, result.engine, result.provider);
     await auth.logEvent('fix_ok', { len: trimmed.length, corrections: result.corrections.length, engine: result.engine });
+    try { await visitors.recordFix(req, trimmed, result.corrected); } catch {}
     return res.status(200).json({
       ok: true,
       corrected: result.corrected,
