@@ -147,6 +147,17 @@ header{position:sticky;top:0;z-index:45;margin:0 -20px 14px;padding:12px 20px}
 details.userfixes{margin-top:10px}
 details.userfixes summary{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;padding:6px 0}
 details.userfixes .fixitem{margin-top:8px}
+.scrollbox{max-height:58dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+.histbtn{margin-top:10px;padding:8px 14px}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:80}
+.popup.open{display:flex}
+.popup-card{background:#fffefb;color:#1a1a1a;width:100%;max-width:560px;max-height:84dvh;border-radius:18px 18px 0 0;padding:16px;display:flex;flex-direction:column}
+@media(min-width:640px){.popup{align-items:center}.popup-card{border-radius:18px}}
+.popup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding-bottom:10px;border-bottom:1px solid rgba(127,127,127,.18)}
+.popup-head b{font-size:16px}
+.popup-sub{font-size:12.5px;opacity:.65;margin-top:2px}
+.popup-body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:12px;min-height:0}
+@media(prefers-color-scheme:dark){.popup-card{background:#383A40;color:#f2f3f5}}
 `;
 
 
@@ -204,8 +215,17 @@ async function dashboardPage() {
   const customApis = await auth.getCustomApis();
   const userList = await visitors.recentVisitors();
   const fixList = await visitors.recentFixes();
+  const userKey = (x) => (x.ip + '|' + x.device + '|' + x.browser).toLowerCase();
   const fixesByUser = {};
-  for (const fx of fixList) { (fixesByUser[fx.id] = fixesByUser[fx.id] || []).push(fx); }
+  for (const fx of fixList) { const k = userKey(fx); (fixesByUser[k] = fixesByUser[k] || []).push(fx); }
+  const mergedUsers = [];
+  const seenUsers = {};
+  for (const u of userList) {
+    const k = userKey(u);
+    if (seenUsers[k]) { seenUsers[k].visits += u.visits || 0; continue; }
+    const copy = { ...u, key: k };
+    seenUsers[k] = copy; mergedUsers.push(copy);
+  }
   const ago = (t) => { const s = Math.max(0, Math.floor((Date.now()-t)/1000)); if (s<60) return s+'s ago'; if (s<3600) return Math.floor(s/60)+'m ago'; if (s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; };
   const chk = (v) => (v ? 'checked' : '');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -227,6 +247,14 @@ async function dashboardPage() {
 <div><a class="btn secondary" href="/" target="_blank" rel="noopener">View site</a>
 <button class="secondary" id="logoutBtn" type="button">Sign out</button></div></header>
 <div class="flash" id="flash"></div>
+<div class="popup" id="histPopup" role="dialog" aria-modal="true" aria-label="User history">
+<div class="popup-card">
+<div class="popup-head"><div><b id="histTitle">History</b><div class="popup-sub" id="histSub"></div></div>
+<button type="button" class="secondary" id="histClose">Close</button></div>
+<div class="popup-body" id="histBody"></div>
+</div></div>
+<script>window.__USERS__ = ${JSON.stringify(mergedUsers.map((u) => ({ device: u.device, browser: u.browser, os: u.os, ip: u.ip, location: u.location || '', fixes: (fixesByUser[u.key] || []).slice(0, 50).map((fx) => ({ input: fx.input, corrected: fx.corrected, at: fx.at })) }))).replace(/</g, '\\u003c')};</script>
+
 
 <div class="card section" id="dashboard"><h2>${icon('dashboard')} Dashboard</h2>
 <div class="grid">
@@ -235,7 +263,7 @@ async function dashboardPage() {
 <div class="stat"><b>${st.errors.toLocaleString()}</b><span>Errors</span></div>
 <div class="stat"><b>${(st.visits||0).toLocaleString()}</b><span>Total visits</span></div>
 <div class="stat"><b>${(st.uniqueToday||[]).length.toLocaleString()}</b><span>Unique today</span></div>
-<div class="stat"><b>${userList.length.toLocaleString()}</b><span>Known users</span></div>
+<div class="stat"><b>${mergedUsers.length.toLocaleString()}</b><span>Known users</span></div>
 <div class="stat"><b style="font-size:15px;padding-top:6px">${esc(st.lastEngine || '—')}</b><span>Last engine</span></div>
 </div>
 <p class="hint" style="margin-top:12px">Storage: ${persistent ? '<span class="pill">Persistent</span>' : '<span class="pill warn">Memory only</span> Connect Upstash Redis in Vercel Storage for permanent data.'} Status: ${s.maintenance ? '<span class="pill warn">Maintenance mode ON</span>' : '<span class="pill">Live</span>'}</p>
@@ -247,13 +275,13 @@ async function dashboardPage() {
 
 <div class="card section" id="users"><h2>${icon('users')} Users</h2>
 <input id="userSearch" type="text" placeholder="Search device, IP, location…" autocomplete="off">
-<div id="userList" style="margin-top:12px">
-${userList.length ? userList.map((u) => `
+<div id="userList" class="scrollbox" style="margin-top:12px">
+${mergedUsers.length ? mergedUsers.map((u, ui) => `
 <div class="userrow" data-search="${esc((u.device+' '+u.browser+' '+u.os+' '+u.ip+' '+u.location).toLowerCase())}">
 <div class="user-main"><b>${esc(u.device)}</b><span class="pill">${esc(u.browser)}</span><span class="user-when">${ago(u.lastSeen)}</span></div>
 <div class="user-meta">${esc(u.os)} · ${esc(u.ip)}${u.location ? ' · ' + esc(u.location) : ''} · ${u.visits} visit(s)</div>
 <div class="user-ua">${esc(u.ua)}</div>
-${(fixesByUser[u.id] || []).length ? `<details class="userfixes"><summary>Grammar history (${fixesByUser[u.id].length})</summary>${fixesByUser[u.id].slice(0, 20).map((fx) => `<div class="fixitem"><div class="fix-in">${esc(fx.input)}</div><div class="fix-out">${esc(fx.corrected)}</div><div class="fix-meta">${ago(fx.at)}</div></div>`).join('')}</details>` : ''}
+<button type="button" class="secondary histbtn" data-user="${ui}">History (${(fixesByUser[u.key] || []).length})</button>
 </div>`).join('') : '<div class="emptybox"><b>No users yet</b><p class="hint">New visits appear here.</p></div>'}
 </div>
 </div>
@@ -263,7 +291,7 @@ ${(fixesByUser[u.id] || []).length ? `<details class="userfixes"><summary>Gramma
 
 <div class="card section" id="fixes"><h2>${icon('list')} User fixes</h2>
 <input id="fixSearch" type="text" placeholder="Search text, device, IP, location…" autocomplete="off">
-<div id="fixList" style="margin-top:12px">
+<div id="fixList" class="scrollbox" style="margin-top:12px">
 ${fixList.length ? fixList.slice(0, 100).map((fx) => `
 <div class="fixitem" data-search="${esc((fx.input+' '+fx.corrected+' '+fx.device+' '+fx.ip+' '+fx.location).toLowerCase())}">
 <div class="fix-in">${esc(fx.input)}</div>
@@ -356,6 +384,35 @@ drawer.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click
   setDrawer(false);
 }));
 showSection((location.hash || '#dashboard').slice(1));
+
+const histPopup = document.getElementById('histPopup');
+function agoText(ts) {
+  const s = Math.max(1, Math.round((Date.now() - ts) / 1000));
+  if (s < 60) return s + 's ago';
+  const m = Math.round(s / 60); if (m < 60) return m + 'm ago';
+  const h = Math.round(m / 60); if (h < 24) return h + 'h ago';
+  return Math.round(h / 24) + 'd ago';
+}
+document.querySelectorAll('.histbtn').forEach((btn) => btn.addEventListener('click', () => {
+  const u = (window.__USERS__ || [])[parseInt(btn.dataset.user, 10)];
+  if (!u) return;
+  document.getElementById('histTitle').textContent = u.device + ' — History';
+  document.getElementById('histSub').textContent = [u.browser, u.os, u.ip, u.location].filter(Boolean).join(' · ');
+  const body = document.getElementById('histBody');
+  body.innerHTML = u.fixes.length ? '' : '<div class="emptybox"><b>No history yet</b><p class="hint">This user has no grammar fixes yet.</p></div>';
+  u.fixes.forEach((fx) => {
+    const div = document.createElement('div'); div.className = 'fixitem';
+    const i = document.createElement('div'); i.className = 'fix-in'; i.textContent = fx.input;
+    const o = document.createElement('div'); o.className = 'fix-out'; o.textContent = fx.corrected;
+    const m = document.createElement('div'); m.className = 'fix-meta'; m.textContent = agoText(fx.at);
+    div.append(i, o, m); body.appendChild(div);
+  });
+  body.scrollTop = 0;
+  histPopup.classList.add('open');
+}));
+document.getElementById('histClose').addEventListener('click', () => histPopup.classList.remove('open'));
+histPopup.addEventListener('click', (e) => { if (e.target === histPopup) histPopup.classList.remove('open'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') histPopup.classList.remove('open'); });
 const fixSearch = document.getElementById('fixSearch');
 if (fixSearch) fixSearch.addEventListener('input', () => {
   const q = fixSearch.value.trim().toLowerCase();
